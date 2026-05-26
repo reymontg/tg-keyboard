@@ -40,9 +40,9 @@ abstract class Button implements Type
         return $this->text;
     }
 
-    public function setColor(Color $text): static
+    public function setColor(Color $color): static
     {
-        $this->text = $text;
+        $this->color = $color;
         return $this;
     }
 
