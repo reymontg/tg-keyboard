@@ -1,23 +1,12 @@
 <?php declare(strict_types=1);
 
-/**
- * This file is part of Reymon.
- * Reymon is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
- * Reymon is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- * If not, see <http://www.gnu.org/licenses/>.
- *
- * @author    Mahdi <mahdi.talaee1379@gmail.com>
- * @author    AhJ <AmirHosseinJafari8228@gmail.com>
- * @copyright Copyright (c) 2023, ReymonTg
- * @license   https://choosealicense.com/licenses/gpl-3.0/ GPLv3
- */
-
 namespace Reymon\Type;
 
 use Reymon\Mtproto\Type;
+use Reymon\Type\Button\Color;
 use Reymon\Type\Button\InlineButton;
 use Reymon\Type\Button\KeyboardButton;
+use Reymon\Type\Button\KeyboardButton\RequestBot;
 use Reymon\Type\Button\PollType;
 use Reymon\Type\Chat\AdministratorRights;
 use Reymon\Type\Keyboard\KeyboardForceReply;
@@ -41,7 +30,7 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
     /**
      * Add button(s) to keyboard.
      */
-    public function addButton(Button ...$button): static
+    public function button(Button ...$button): static
     {
         $row = &$this->rows[$this->index];
         $row = \array_merge($row ?? [], $button);
@@ -71,8 +60,8 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
 
         $this->when(
             $value,
-            static fn ($k) => $k->addButton($button),
-            static fn ($k) => $k->addButton(...$default),
+            static fn ($k) => $k->button($button),
+            static fn ($k) => $k->button(...$default),
         );
 
         return $row ? $this->row() : $this;
@@ -155,7 +144,7 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
         }
 
         if (!empty($button)) {
-            $this->addButton(... $button);
+            $this->button(... $button);
             $this->row();
         }
 
@@ -178,25 +167,20 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
      */
     public static function fromMtproto(array $replyMarkup): ?static
     {
-        $selective = $replyMarkup['selective'] ?? false;
-        $placeholder = $replyMarkup['placeholder'] ?? null;
         $keyboard = match ($replyMarkup['_']) {
-            'replyInlineMarkup'       => KeyboardInline::new(),
-            'replyKeyboardHide'       => KeyboardHide::new($selective),
-            'replyKeyboardForceReply' => KeyboardForceReply::new($selective, $placeholder),
-            'replyKeyboardMarkup'     => KeyboardMarkup::new(
-                $replyMarkup['resize']      ?? false,
-                $replyMarkup['single_use']  ?? false,
-                $replyMarkup['persistent']  ?? false,
-                $selective,
-                $placeholder
-            ),
+            'replyInlineMarkup' => KeyboardInline::make(),
+            'replyKeyboardHide' => KeyboardHide::fromMtproto($replyMarkup),
+            'replyKeyboardMarkup' => KeyboardMarkup::fromMtproto($replyMarkup),
+            'replyKeyboardForceReply' => KeyboardForceReply::fromMtproto($replyMarkup),
             default => null,
         };
 
+        static $array_key_get = static fn (array $array, string $key) => isset($array[$key]) ? $array[$key] : null;
+
         foreach ($replyMarkup['rows'] ?? [] as ['buttons' => $buttons]) {
             foreach ($buttons as $button) {
-                $text  = $button['text'];
+                $text = $button['text'];
+
                 if ($button['_'] === 'keyboardButtonSwitchInline') {
                     $query = $button['query'];
                     if ($button['same_peer']) {
@@ -206,78 +190,78 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
                         $button = InlineButton::SwitchInlineFilter(
                             $text,
                             $query,
-                            \in_array('inlineQueryPeerTypePM', $types) ?: null,
-                            \in_array('inlineQueryPeerTypeBotPM', $types) ?: null,
-                            \in_array('inlineQueryPeerTypeChat', $types) || \in_array('inlineQueryPeerTypeMegagroup', $types)   ?: null,
-                            \in_array('inlineQueryPeerTypeBroadcast', $types) ?: null,
+                            allowBots : \in_array('inlineQueryPeerTypeBotPM', $types) ?: null,
+                            allowUsers: \in_array('inlineQueryPeerTypePM', $types) ?: null,
+                            allowChannels: \in_array('inlineQueryPeerTypeBroadcast', $types) ?: null,
+                            allowGroups  : \in_array('inlineQueryPeerTypeChat', $types) || \in_array('inlineQueryPeerTypeMegagroup', $types) ?: null,
                         );
                     } else {
                         $button = InlineButton::SwitchInline($text, $query);
                     }
-                } elseif ($button['_'] === 'inputKeyboardButtonRequestPeer') {
+                } elseif ($button['_'] === 'inputKeyboardButtonRequestPeer' || $button['_'] === 'buttonTypeRequestPeer') {
+                    $peerType = $button['peer_type'];
                     $buttonId = $button['button_id'];
-                    $name  = isset($button['name_requested'])  ? $button['name_requested'] : null;
-                    $photo = isset($button['photo_requested']) ? $button['photo_requested'] : null;
-                    $username = isset($button['username_requested']) ? $button['username_requested'] : null;
-                    $userAdminRights = $button['peer_type']['user_admin_rights'] ?? null;
-                    $botAdminRights  = $button['peer_type']['bot_admin_rights']  ?? null;
-                    $button = match ($button['peer_type']['_']) {
-                        'requestPeerTypeUser' => KeyboardButton::RequestUsers(
-                            $text,
-                            $buttonId,
-                            isset($button['peer_type']['bot']) ? $button['peer_type']['bot'] : null,
-                            isset($button['peer_type']['premium']) ? $button['peer_type']['premium'] :null,
-                            $name,
-                            $photo,
-                            $username,
-                            $button['max_quantity'] ?? 1,
-                        ),
-                        'requestPeerTypeChat' => KeyboardButton::RequestGroup(
-                            $text,
-                            $buttonId,
-                            isset($button['peer_type']['creator']) ? $button['peer_type']['creator'] : null,
-                            isset($button['peer_type']['has_username']) ? $button['peer_type']['has_username'] : null,
-                            isset($button['peer_type']['forum']) ? $button['peer_type']['forum'] : null,
-                            isset($button['peer_type']['bot_participant']) ? $button['peer_type']['bot_participant'] : null,
-                            $name,
-                            $photo,
-                            $username,
-                            $userAdminRights ? AdministratorRights::fromMtproto($userAdminRights) : null,
-                            $botAdminRights  ? AdministratorRights::fromMtproto($botAdminRights)  : null,
-                        ),
-                        'requestPeerTypeBroadcast' => KeyboardButton::RequestChannel(
-                            $text,
-                            $buttonId,
-                            $button['peer_type']['creator'],
-                            $button['peer_type']['has_username'],
-                            null,
-                            $name,
-                            $photo,
-                            $username,
-                            $userAdminRights ? AdministratorRights::fromMtproto($userAdminRights) : null,
-                            $botAdminRights  ? AdministratorRights::fromMtproto($botAdminRights)  : null,
-                        )
-                    };
+                    $name = isset($button['name_requested']);
+                    $photo = isset($button['photo_requested']);
+                    $username = isset($button['username_requested']);
+
+                    if ($peerType['_'] === 'requestPerTypeChat' || $peerType['_'] === 'requestPeerTypeBroadcast') {
+                        $botAdminRights  = $array_key_get($peerType, 'bot_admin_rights');
+                        $userAdminRights = $array_key_get($peerType, 'user_admin_rights');
+                        $botAdminRights  = $botAdminRights  ? AdministratorRights::fromMtproto($botAdminRights) : null;
+                        $userAdminRights = $userAdminRights ? AdministratorRights::fromMtproto($userAdminRights) : null;
+                        $args = [
+                            'text' => $text,
+                            'buttonId' => $buttonId,
+                            'creator' => $array_key_get($peerType, 'creator'),
+                            'has,sername' => $array_key_get($peerType, 'has_username'),
+                            'botAdminRights'  => $botAdminRights,
+                            'userAdminRights' => $botAdminRights,
+                        ];
+
+                        if ($peerType['_'] === 'requestPerTypeChat') {
+                            $args['forum'] = $array_key_get($peerType, 'forum');
+                            $args['member'] = $array_key_get($peerType, 'bot_participant');
+                            $button = KeyboardButton::RequestGroup(...$args);
+                        } else {
+                            $button = KeyboardButton::RequestChannel(...$args);
+                        }
+                    } else {
+                        $button = match ($peerType['_']) {
+                            'requestPeerTypeCreateBot', => KeyboardButton::RequestBot(
+                                $text, $buttonId,
+                                $peerType['suggested_name'] ?? null,
+                                $peerType['suggested_username'] ?? null,
+                            ),
+                            'requestPeerTypeUser' => KeyboardButton::RequestUsers(
+                                $text, $buttonId,
+                                $array_key_get($peerType, 'bot'),
+                                $array_key_get($peerType, 'premium'),
+                                max: $button['max_quantity'] ?? 1
+                            ),
+                        };
+                    }
+
+                    if (!$button instanceof RequestBot) {
+                        $button->requestName($name)
+                            ->requestPhoto($photo)
+                            ->requestUsername($username);
+                    }
                 } else {
                     $button = match ($button['_']) {
                         // Reply markup
-                        'keyboardButton'                   => KeyboardButton::Text($text),
-                        'keyboardButtonRequestPhone'       => KeyboardButton::Phone($text),
+                        'keyboardButton' => KeyboardButton::makeText($text),
+                        'keyboardButtonRequestPhone'  => KeyboardButton::Phone($text),
+                        'keyboardButtonSimpleWebView' => KeyboardButton::Webapp($text, $button['url']),
+                        'keyboardButtonRequestPoll'   => KeyboardButton::Poll($text, PollType::fromMtproto($button)),
                         'keyboardButtonRequestGeoLocation' => KeyboardButton::Location($text),
-                        'keyboardButtonSimpleWebView'      => KeyboardButton::Webapp($text, $button['url']),
-                        'keyboardButtonRequestPoll'        => KeyboardButton::Poll(
-                            $text,
-                            isset($button['quiz'])
-                                ? ($button['quiz'] ? PollType::QUIZ : PollType::REGULAR)
-                                : PollType::ALL
-                        ),
                         // Inline markup
-                        'keyboardButtonGame'     => InlineButton::Game($text),
-                        'keyboardButtonBuy'      => InlineButton::Buy($text),
-                        'keyboardButtonUrl'      => InlineButton::Url($text, $button['url']),
-                        'keyboardButtonWebView'  => InlineButton::Webapp($text, $button['url']),
-                        'keyboardButtonCallback' => InlineButton::Callback($text, $button['data']),
-                        'keyboardButtonCopy'     => InlineButton::CopyText($text, $button['copy_text']),
+                        'keyboardButtonBuy'  => InlineButton::Buy($text),
+                        'keyboardButtonUrl'  => InlineButton::makeUrl($text, $button['url']),
+                        'keyboardButtonGame' => InlineButton::Game($text),
+                        'keyboardButtonCopy' => InlineButton::makeCopyText($text, $button['copy_text']),
+                        'keyboardButtonWebView'  => InlineButton::webapp($text, $button['url']),
+                        'keyboardButtonCallback' => InlineButton::makeCallback($text, $button['data']),
                         'keyboardButtonUrlAuth',
                         'inputKeyboardButtonUrlAuth' => InlineButton::LoginUrl(
                             $text,
@@ -288,7 +272,13 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
                         ),
                     };
                 }
-                $keyboard->addButton($button);
+
+                if (isset($button['style'])) {
+                    $button->emojiId($button['style']['icon'] ?? null);
+                    $button->color(Color::fromMtproto($button['style'] ?? []));
+                }
+
+                $keyboard->button($button);
             }
             $keyboard->row();
         }
@@ -309,14 +299,14 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
 
         foreach ($replyMarkup['inline_keyboard'] as $row) {
             foreach ($row as $button) {
-                $text  = $button['text'];
-                $query = $button['switch_inline_query'] ?? $button['switch_inline_query_current_chat'] ?? $button['switch_inline_query_chosen_chat']['query'] ?? '';
-                $keyboard->addButton(match (true) {
+                $text   = $button['text'];
+                $query  = $button['switch_inline_query'] ?? $button['switch_inline_query_current_chat'] ?? $button['switch_inline_query_chosen_chat']['query'] ?? '';
+                $btn = match (true) {
                     isset($button['pay']) => InlineButton::Buy($text),
-                    isset($button['url']) => InlineButton::Url($text, $button['url']),
+                    isset($button['url']) => InlineButton::makeUrl($text, $button['url']),
                     isset($button['web_app']) => InlineButton::Webapp($text, $button['url']),
                     isset($button['callback_game']) => InlineButton::Game($text),
-                    isset($button['callback_data']) => InlineButton::Callback($text, $button['callback_data']),
+                    isset($button['callback_data']) => InlineButton::makeCallback($text, $button['callback_data']),
                     isset($button['switch_inline_query']) => InlineButton::SwitchInline($text, $query),
                     isset($button['switch_inline_query_current_chat']) => InlineButton::SwitchInlineCurrent($text, $query),
                     isset($button['switch_inline_query_chosen_chat'])  => InlineButton::SwitchInlineFilter(
@@ -334,7 +324,16 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
                         $button['login_url']['bot_username'] ?? null,
                         isset($button['login_url']['request_write_access'])
                     ),
-                });
+                };
+                
+                if (isset($button['icon_custom_emoji_id'])) {
+                    $btn->emojiId($button['icon_custom_emoji_id']);
+                }
+
+                if (isset($button['style'])) {
+                    $btn->color($button['style']);
+                }
+                $keyboard->button($btn);
             }
             $keyboard->row();
         }
@@ -344,7 +343,7 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
     /**
      * @return list<Button>
      */
-    private function getRows(): array
+    private function rows(): array
     {
         $rows = $this->rows;
         if (empty($rows[$this->index])) {
@@ -361,7 +360,7 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
                 fn (Button $button): array => $button->toApi(),
                 $buttons
             ),
-            $this->getRows()
+            $this->rows()
         );
     }
 
@@ -376,7 +375,7 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
                     $buttons
                 )
             ],
-            $this->getRows()
+            $this->rows()
         );
     }
 
@@ -385,7 +384,7 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
      */
     public function count(): int
     {
-        return \count($this->getRows());
+        return \count($this->rows());
     }
 
     /**
@@ -393,6 +392,6 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
      */
     public function getIterator(): \Traversable
     {
-        yield from $this->getRows();
+        yield from $this->rows();
     }
 }
