@@ -9,7 +9,7 @@ class KeyboardHideTest extends TestCase
 {
     public function testHide(): void
     {
-        $button = KeyboardHide::new();
+        $button = KeyboardHide::make();
         $rawButton = [
             'remove_keyboard' => true,
             'selective'       => false,

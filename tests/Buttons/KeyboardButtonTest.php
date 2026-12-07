@@ -62,7 +62,7 @@ class KeyboardButtonTest extends TestCase
 
     public function testText(): void
     {
-        $button = KeyboardButton::Text('hello');
+        $button = KeyboardButton::makeText('hello');
         $rawButton = [
             'text' => 'hello'
         ];

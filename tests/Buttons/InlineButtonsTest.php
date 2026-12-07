@@ -29,7 +29,7 @@ class InlineButtonsTest extends TestCase
 
     public function testUrl(): void
     {
-        $button = InlineButton::Url('hello', 'https://example.com');
+        $button = InlineButton::makeUrl('hello', 'https://example.com');
         $rawButton = [
             'text' => 'hello',
             'url' => 'https://example.com',
@@ -39,7 +39,7 @@ class InlineButtonsTest extends TestCase
 
     public function testCallbackData(): void
     {
-        $button = InlineButton::Callback('hello', 'hello-callback');
+        $button = InlineButton::makeCallback('hello', 'hello-callback');
         $rawButton = [
             'text' => 'hello',
             'callback_data' => 'hello-callback',
@@ -49,7 +49,7 @@ class InlineButtonsTest extends TestCase
 
     public function testCopyText(): void
     {
-        $button = InlineButton::CopyText('hello', 'hello-copy');
+        $button = InlineButton::makeCopyText('hello', 'hello-copy');
         $rawButton = [
             'text' => 'hello',
             'copy_text' => ['text' => 'hello-copy'],

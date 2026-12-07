@@ -9,7 +9,7 @@ class KeyboardForceReplyTest extends KeyboardButtonTest
 {
     public function testForceReply(): void
     {
-        $keyboard = KeyboardForceReply::new();
+        $keyboard = KeyboardForceReply::make();
         $rawKeyboard = [
             'force_reply' => true,
             'selective'   => false,
