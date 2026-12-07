@@ -1,18 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * This file is part of Reymon.
- * Reymon is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
- * Reymon is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- * If not, see <http://www.gnu.org/licenses/>.
- *
- * @author    Mahdi <mahdi.talaee1379@gmail.com>
- * @author    AhJ <AmirHosseinJafari8228@gmail.com>
- * @copyright Copyright (c) 2023, ReymonTg
- * @license   https://choosealicense.com/licenses/gpl-3.0/ GPLv3
- */
-
 namespace Reymon\Type\Keyboard;
 
 use Reymon\Type\Button\Color;
@@ -26,7 +13,7 @@ use Reymon\Type\Keyboard;
  */
 final class KeyboardInline extends Keyboard
 {
-    public static function new(): self
+    public static function make(): self
     {
         return new self;
     }
@@ -39,18 +26,18 @@ final class KeyboardInline extends Keyboard
      * @param Color  $color    Style of the button.
      * @param ?int   $emojiId  Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function addCallback(string $text, string $callback, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function callback(string $text, string $callback, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(InlineButton::Callback($text, $callback, $color, $emojiId));
+        return $this->button(InlineButton::makeCallback($text, $callback, $color, $emojiId));
     }
 
     /**
      * Create inline buttons with callback data.
      */
-    public function addCallbacks(array ... $rows): self
+    public function callbacks(array ... $rows): self
     {
         \array_walk($rows, function ($row) {
-            \array_map($this->addCallback(...), \array_keys($row), $row);
+            \array_map($this->callback(...), \array_keys($row), $row);
             $this->row();
         });
         return $this;
@@ -64,9 +51,9 @@ final class KeyboardInline extends Keyboard
      * @param Color  $color    Style of the button.
      * @param ?int   $emojiId  Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function addCopyText(string $text, string $copyText, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function copyText(string $text, string $copyText, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(InlineButton::CopyText($text, $copyText, $color, $emojiId));
+        return $this->button(InlineButton::makeCopyText($text, $copyText, $color, $emojiId));
     }
 
     /**
@@ -77,18 +64,18 @@ final class KeyboardInline extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function addUrl(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function url(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(InlineButton::Url($text, $url, $color, $emojiId));
+        return $this->button(InlineButton::makeUrl($text, $url, $color, $emojiId));
     }
 
     /**
      * Create Inline buttons with url.
      */
-    public function addUrls(array ... $rows): self
+    public function urls(array ... $rows): self
     {
         \array_walk($rows, function ($row) {
-            \array_map($this->addUrl(...), \array_keys($row), $row);
+            \array_map($this->urls(...), \array_keys($row), $row);
             $this->row();
         });
         return $this;
@@ -102,9 +89,9 @@ final class KeyboardInline extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function addWebApp(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function webapp(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(InlineButton::WebApp($text, $url, $color, $emojiId));
+        return $this->button(InlineButton::WebApp($text, $url, $color, $emojiId));
     }
 
     /**
@@ -118,9 +105,9 @@ final class KeyboardInline extends Keyboard
      * @param Color   $color       Style of the button.
      * @param ?int    $emojiId     Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function addLoginUrl(string $text, string $url, ?string $forwardText = null, ?string $username = null, bool $writeAccess = false, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function loginUrl(string $text, string $url, ?string $forwardText = null, ?string $username = null, bool $writeAccess = false, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(InlineButton::LoginUrl($text, $url, $forwardText, $username, $writeAccess, $color, $emojiId));
+        return $this->button(InlineButton::LoginUrl($text, $url, $forwardText, $username, $writeAccess, $color, $emojiId));
     }
 
     /**
@@ -130,9 +117,9 @@ final class KeyboardInline extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function addGame(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function game(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(InlineButton::Game($text, $color, $emojiId));
+        return $this->button(InlineButton::Game($text, $color, $emojiId));
     }
 
     /**
@@ -142,9 +129,9 @@ final class KeyboardInline extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function addBuy(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function buy(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(InlineButton::Buy($text, $color, $emojiId));
+        return $this->button(InlineButton::Buy($text, $color, $emojiId));
     }
 
     /**
@@ -155,18 +142,18 @@ final class KeyboardInline extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function addSwitchInline(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function switchInline(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(InlineButton::SwitchInline($text, $query, $color, $emojiId));
+        return $this->button(InlineButton::SwitchInline($text, $query, $color, $emojiId));
     }
 
     /**
      * Create inline buttons that switches the current user to inline mode in a chat.
      */
-    public function addSwitchInlines(array ... $rows): self
+    public function switchInlines(array ... $rows): self
     {
         \array_walk($rows, function ($row) {
-            \array_map($this->addSwitchInline(...), \array_keys($row), $row);
+            \array_map($this->switchInline(...), \array_keys($row), $row);
             $this->row();
         });
         return $this;
@@ -180,15 +167,15 @@ final class KeyboardInline extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function addSwitchInlineCurrent(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function switchInlineCurrent(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(InlineButton::SwitchInlineCurrent($text, $query, $color, $emojiId));
+        return $this->button(InlineButton::SwitchInlineCurrent($text, $query, $color, $emojiId));
     }
 
-    public function addSwitchInlinesCurrent(array ... $rows): self
+    public function switchInlinesCurrent(array ... $rows): self
     {
         \array_walk($rows, function ($row) {
-            \array_map($this->addSwitchInlineCurrent(...), \array_keys($row), $row);
+            \array_map($this->switchInlineCurrent(...), \array_keys($row), $row);
             $this->row();
         });
         return $this;
@@ -206,9 +193,9 @@ final class KeyboardInline extends Keyboard
      * @param bool|null $allowGroups   Whether group and supergroup chats can be chosen
      * @param bool|null $allowChannels Whether channel chats can be chosen
      */
-    public function addSwitchInlineFilter(string $text, string $query = '', Color $color = Color::NONE, ?int $emojiId = null, bool $allowUsers = true, ?bool $allowBots = null, ?bool $allowGroups = null, ?bool $allowChannels = null): self
+    public function switchInlineFilter(string $text, string $query = '', Color $color = Color::NONE, ?int $emojiId = null, bool $allowUsers = true, ?bool $allowBots = null, ?bool $allowGroups = null, ?bool $allowChannels = null): self
     {
-        return $this->addButton(InlineButton::SwitchInlineFilter($text, $query, $color, $emojiId, $allowUsers, $allowBots, $allowGroups, $allowChannels));
+        return $this->button(InlineButton::SwitchInlineFilter($text, $query, $color, $emojiId, $allowUsers, $allowBots, $allowGroups, $allowChannels));
     }
 
     #[\Override]

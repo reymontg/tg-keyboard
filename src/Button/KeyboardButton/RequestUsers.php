@@ -1,17 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * This file is part of Reymon.
- * Reymon is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
- * Reymon is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- * If not, see <http://www.gnu.org/licenses/>.
- *
- * @author    AhJ <AmirHosseinJafari8228@gmail.com>
- * @copyright Copyright (c) 2023, ReymonTg
- * @license   https://choosealicense.com/licenses/gpl-3.0/ GPLv3
- */
-
 namespace Reymon\Type\Button\KeyboardButton;
 
 use Reymon\Type\Button\Color;
@@ -33,31 +21,36 @@ final class RequestUsers extends RequestPeer
      * @param Color   $color       Style of the button.
      * @param ?int    $emojiId     Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function __construct(string $text, int $buttonId, private ?bool $bot = null, private ?bool $premium = null, bool $name = false, bool $username = false, bool $photo = false, private int $maxQuantity = 1, Color $color = Color::NONE, ?int $emojiId = null)
+    public function __construct(string $text, int $buttonId, protected ?bool $bot = null, protected ?bool $premium = null, bool $name = false, bool $username = false, bool $photo = false, protected int $maxQuantity = 1, Color $color = Color::NONE, ?int $emojiId = null)
     {
         parent::__construct($text, $buttonId, $name, $username, $photo, $color, $emojiId);
     }
 
-    public function setIsBot(?bool $bot = null): self
+    public function bot(?bool $bot = null): static|bool|null
     {
-        $this->bot = $bot;
+        return $this->resolve('bot', $bot);
+    }
+
+    public function clearBot(): static
+    {
+        $this->bot = null;
         return $this;
     }
 
-    public function getIsBot(): bool
+    public function premium(?bool $premium = null): static|bool|null
     {
-        return $this->bot;
+        return $this->resolve('premium', $premium);
     }
 
-    public function setMaxQuantity(int $maxQuantity = 1): self
+    public function clearPremium(): static
     {
-        $this->maxQuantity = $maxQuantity;
+        $this->premium = null;
         return $this;
     }
 
-    public function getMaxQuantity(): int
+    public function quantity(?int $maxQuantity = null): self|int
     {
-        return $this->maxQuantity;
+        return $this->resolve('maxQuantity', $maxQuantity);
     }
 
     /**
@@ -74,7 +67,7 @@ final class RequestUsers extends RequestPeer
      * @param Color   $color       Style of the button.
      * @param ?int    $emojiId     Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function new(string $text, $buttonId, ?bool $bot = null, ?bool $premium = null, bool $name = false, bool $username = false, bool $photo = false, int $maxQuantity = 1, Color $color = Color::NONE, ?int $emojiId = null): self
+    public static function make(string $text, $buttonId, ?bool $bot = null, ?bool $premium = null, bool $name = false, bool $username = false, bool $photo = false, int $maxQuantity = 1, Color $color = Color::NONE, ?int $emojiId = null): self
     {
         return new static($text, $buttonId, $bot, $premium, $name, $username, $photo, $maxQuantity, $color, $emojiId);
     }
@@ -82,34 +75,28 @@ final class RequestUsers extends RequestPeer
     #[\Override]
     public function toApi(): array
     {
-        return \array_merge(
-            parent::toApi(),
-            [
-                'request_users'  => array_filter_null([
-                    'request_id'       => $this->buttonId,
-                    'request_name'     => $this->name,
-                    'request_photo'    => $this->photo,
-                    'request_username' => $this->username,
-                    'user_is_bot'      => $this->bot,
-                    'user_is_premium'  => $this->premium,
-                    'max_quantity'     => $this->maxQuantity,
-                ])
-            ],
-        );
+        return \array_merge(parent::toApi(), ['request_users' => array_filter_null([
+                'request_id'       => $this->buttonId,
+                'request_name'     => $this->name,
+                'request_photo'    => $this->photo,
+                'request_username' => $this->username,
+                'user_is_bot'      => $this->bot,
+                'user_is_premium'  => $this->premium,
+                'max_quantity'     => $this->maxQuantity,
+            ])
+        ]);
     }
 
     #[\Override]
     public function toMtproto(): array
     {
-        return \array_merge(
-            parent::toMtproto(),
-            [
-                'peer_type' => array_filter_null([
-                    '_' => 'requestPeerTypeUser',
-                    'bot'     => $this->bot,
-                    'premium' => $this->premium,
-                ])
-            ],
-        );
+        return \array_merge_recursive(parent::toMtproto(), [
+            'max_quantity' => $this->maxQuantity,
+            'peer_type' => array_filter_null([
+                '_' => 'requestPeerTypeUser',
+                'bot'     => $this->bot,
+                'premium' => $this->premium,
+            ])
+        ]);
     }
 }

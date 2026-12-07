@@ -1,26 +1,13 @@
 <?php declare(strict_types=1);
 
-/**
- * This file is part of Reymon.
- * Reymon is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
- * Reymon is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- * If not, see <http://www.gnu.org/licenses/>.
- *
- * @author    Mahdi <mahdi.talaee1379@gmail.com>
- * @author    AhJ <AmirHosseinJafari8228@gmail.com>
- * @copyright Copyright (c) 2023, ReymonTg
- * @license   https://choosealicense.com/licenses/gpl-3.0/ GPLv3
- */
-
 namespace Reymon\Type\Keyboard;
 
 use Reymon\Exception\KeyboardException;
 use Reymon\Type\Button;
 use Reymon\Type\Keyboard;
-use Reymon\Type\Keyboard\Utils\Placeholder;
-use Reymon\Type\Keyboard\Utils\Selective;
-use Reymon\Type\Keyboard\Utils\SingleUse;
+use Reymon\Type\Keyboard\Concerns\Placeholder;
+use Reymon\Type\Keyboard\Concerns\Selective;
+use Reymon\Type\Keyboard\Concerns\SingleUse;
 
 /**
  * Shows reply interface to the user, as if they manually selected the bot's message and tapped 'Reply'.
@@ -43,15 +30,21 @@ final class KeyboardForceReply extends Keyboard
      * @param bool    $selective   Whether to show the keyboard to specific users only. Targets: 1- users that are @mentioned in the text of the [Message](https://core.telegram.org/bots/api#message) object 2- if the bot's message is a reply to a message in the same chat and forum topic, sender of the original message.
      * @param ?string $placeholder The placeholder to be shown in the input field when the keyboard is active; 1-64 characters.
      */
-    public static function new(bool $selective = false, ?string $placeholder = null): self
+    public static function make(bool $selective = false, ?string $placeholder = null): self
     {
         return new static($selective, $placeholder);
+    }
+
+    public static function fromMtproto(array $replyMarkup): static
+    {
+        return new static($replyMarkup['selective'] ?? false, $replyMarkup['placeholder'] ?? null);
     }
 
     /**
      * @throws KeyboardException
      */
-    public function addButton(Button ...$button): static
+    #[\Override]
+    public function button(Button ...$button): static
     {
         throw new KeyboardException(\sprintf('%s cannot use %s', __CLASS__, __METHOD__));
     }

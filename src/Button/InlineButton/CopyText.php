@@ -1,17 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * This file is part of Reymon.
- * Reymon is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
- * Reymon is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- * If not, see <http://www.gnu.org/licenses/>.
- *
- * @author    AhJ <AmirHosseinJafari8228@gmail.com>
- * @copyright Copyright (c) 2023, ReymonTg
- * @license   https://choosealicense.com/licenses/gpl-3.0/ GPLv3
- */
-
 namespace Reymon\Type\Button\InlineButton;
 
 use Reymon\Type\Button\Color;
@@ -22,7 +10,7 @@ use Reymon\Type\Button\InlineButton;
  */
 final class CopyText extends InlineButton
 {
-    private string $copyText;
+    protected string $copyText;
 
     /**
      * @param string $text     Label text on the button
@@ -33,22 +21,23 @@ final class CopyText extends InlineButton
     public function __construct(string $text, string $copyText, Color $color = Color::NONE, ?int $emojiId = null)
     {
         parent::__construct($text, $color, $emojiId);
-        $this->setCopyText($copyText);
+        $this->copyText($copyText);
     }
 
-    public function setCopyText(string $text): self
+    public function copyText(?string $text = null): static|string
     {
+        if ($text == null) {
+            return $this->copyText;
+        }
+
         $length = \mb_strlen($text);
+
         if ($length >= 1 && $length <= 256) {
             $this->copyText = $text;
             return $this;
         }
-        throw new \LengthException(\sprintf('Copy-text must be up to 1-256 characters. input has %d.', $length));
-    }
 
-    public function getCopyText(): string
-    {
-        return $this->copyText;
+        throw new \LengthException(\sprintf('Copy-text must be up to 1-256 characters. input has %d.', $length));
     }
 
     /**
@@ -59,7 +48,7 @@ final class CopyText extends InlineButton
      * @param Color  $color    Style of the button.
      * @param ?int   $emojiId  Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function new(string $text, string $copyText, Color $color = Color::NONE, ?int $emojiId = null): self
+    public static function make(string $text, string $copyText, Color $color = Color::NONE, ?int $emojiId = null): static
     {
         return new static($text, $copyText, $color, $emojiId);
     }

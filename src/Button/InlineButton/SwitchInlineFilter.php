@@ -1,17 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * This file is part of Reymon.
- * Reymon is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
- * Reymon is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- * If not, see <http://www.gnu.org/licenses/>.
- *
- * @author    AhJ <AmirHosseinJafari8228@gmail.com>
- * @copyright Copyright (c) 2023, ReymonTg
- * @license   https://choosealicense.com/licenses/gpl-3.0/ GPLv3
- */
-
 namespace Reymon\Type\Button\InlineButton;
 
 use Reymon\Type\Button\Color;
@@ -31,53 +19,29 @@ final class SwitchInlineFilter extends SwitchInline
      * @param bool|null $allowGroups   Whether group and supergroup chats can be chosen
      * @param bool|null $allowChannels Whether channel chats can be chosen
      */
-    public function __construct(string $text, string $query = '', private bool $allowUsers = true, private ?bool $allowBots = null, private ?bool $allowGroups = null, private ?bool $allowChannels = null, Color $color = Color::NONE, ?int $emojiId = null)
+    public function __construct(string $text, string $query = '', protected bool $allowUsers = true, protected ?bool $allowBots = null, protected ?bool $allowGroups = null, protected ?bool $allowChannels = null, Color $color = Color::NONE, ?int $emojiId = null)
     {
         parent::__construct($text, $query, $color, $emojiId);
     }
 
-    public function allowUsers(bool $allow): self
+    public function allowUsers(?bool $allow = null): static|bool
     {
-        $this->allowUsers = $allow;
-        return $this;
+        return $this->resolve('allowUsers', $allow);
     }
 
-    public function getAllowUsers(): bool
+    public function allowBots(?bool $allow = null): static|bool
     {
-        return $this->allowUsers;
+        return $this->resolve('allowBots', $allow);
     }
 
-    public function allowBots(bool $allow): self
+    public function allowGroups(?bool $allow = null): static|bool
     {
-        $this->allowBots = $allow;
-        return $this;
+        return $this->resolve('allowBots', $allow);
     }
 
-    public function getAllowBots(): bool
+    public function allowChannels(?bool $allow = null): static|bool
     {
-        return $this->allowBots;
-    }
-
-    public function allowGroups(bool $allow): self
-    {
-        $this->allowGroups = $allow;
-        return $this;
-    }
-
-    public function getAllowGroups(): bool
-    {
-        return $this->allowGroups;
-    }
-
-    public function allowChannels(bool $allow): self
-    {
-        $this->allowChannels = $allow;
-        return $this;
-    }
-
-    public function getAllowChannels(): bool
-    {
-        return $this->allowChannels;
+        return $this->resolve('allowChannels', $allow);
     }
 
     /**
@@ -92,7 +56,7 @@ final class SwitchInlineFilter extends SwitchInline
      * @param bool|null $allowGroups   Whether group and supergroup chats can be chosen
      * @param bool|null $allowChannels Whether channel chats can be chosen
      */
-    public static function new(string $text, string $query = '', Color $color = Color::NONE, ?int $emojiId = null, bool $allowUsers = true, ?bool $allowBots = null, ?bool $allowGroups = null, ?bool $allowChannels = null): self
+    public static function make(string $text, string $query = '', Color $color = Color::NONE, ?int $emojiId = null, bool $allowUsers = true, ?bool $allowBots = null, ?bool $allowGroups = null, ?bool $allowChannels = null): static
     {
         return new static($text, $query, $allowUsers, $allowBots, $allowGroups, $allowChannels, $color, $emojiId);
     }

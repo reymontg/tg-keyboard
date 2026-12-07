@@ -1,17 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * This file is part of Reymon.
- * Reymon is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
- * Reymon is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- * If not, see <http://www.gnu.org/licenses/>.
- *
- * @author    AhJ <AmirHosseinJafari8228@gmail.com>
- * @copyright Copyright (c) 2023, ReymonTg
- * @license   https://choosealicense.com/licenses/gpl-3.0/ GPLv3
- */
-
 namespace Reymon\Type\Button\InlineButton;
 
 use Reymon\Type\Button\Color;
@@ -28,20 +16,14 @@ final class Callback extends InlineButton
      * @param Color  $color    Style of the button.
      * @param ?int   $emojiId  Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function __construct(string $text, private string $callback, Color $color = Color::NONE, ?int $emojiId = null)
+    public function __construct(string $text, protected string $callback, Color $color = Color::NONE, ?int $emojiId = null)
     {
         parent::__construct($text, $color, $emojiId);
     }
 
-    public function setCallback(string $callback): self
+    public function callback(?string $callback = null): static|string
     {
-        $this->callback = $callback;
-        return $this;
-    }
-
-    public function getCallback(): string
-    {
-        return $this->callback;
+        return $this->resolve('callback', $callback);
     }
 
     /**
@@ -52,7 +34,7 @@ final class Callback extends InlineButton
      * @param Color  $color    Style of the button.
      * @param ?int   $emojiId  Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function new(string $text, string $callback, Color $color = Color::NONE, ?int $emojiId = null): self
+    public static function make(string $text, string $callback, Color $color = Color::NONE, ?int $emojiId = null): static
     {
         return new static($text, $callback, $color, $emojiId);
     }

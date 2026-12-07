@@ -33,15 +33,9 @@ class SwitchInline extends InlineButton
         parent::__construct($text, $color, $emojiId);
     }
 
-    public function setQuery(string $query = ''): self
+    public function query(?string $query = null): static|string
     {
-        $this->query = $query;
-        return $this;
-    }
-
-    public function getQuery(): string
-    {
-        return $this->query;
+        return $this->resolve('query', $query);
     }
 
     /**
@@ -52,7 +46,7 @@ class SwitchInline extends InlineButton
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function new(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): self
+    public static function make(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): static
     {
         return new static($text, $query, $color, $emojiId);
     }

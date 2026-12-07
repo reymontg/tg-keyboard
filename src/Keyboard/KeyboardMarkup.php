@@ -1,18 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * This file is part of Reymon.
- * Reymon is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
- * Reymon is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- * If not, see <http://www.gnu.org/licenses/>.
- *
- * @author    Mahdi <mahdi.talaee1379@gmail.com>
- * @author    AhJ <AmirHosseinJafari8228@gmail.com>
- * @copyright Copyright (c) 2023, ReymonTg
- * @license   https://choosealicense.com/licenses/gpl-3.0/ GPLv3
- */
-
 namespace Reymon\Type\Keyboard;
 
 use Reymon\Type\Button\Color;
@@ -20,9 +7,9 @@ use Reymon\Type\Button\KeyboardButton;
 use Reymon\Type\Button\PollType;
 use Reymon\Type\Chat\AdministratorRights;
 use Reymon\Type\Keyboard;
-use Reymon\Type\Keyboard\Utils\Placeholder;
-use Reymon\Type\Keyboard\Utils\Selective;
-use Reymon\Type\Keyboard\Utils\SingleUse;
+use Reymon\Type\Keyboard\Concerns\Placeholder;
+use Reymon\Type\Keyboard\Concerns\Selective;
+use Reymon\Type\Keyboard\Concerns\SingleUse;
 
 /**
  * Represents a custom keyboard with reply options.
@@ -54,9 +41,20 @@ final class KeyboardMarkup extends Keyboard
      * @param bool    $selective   Whether to show the keyboard to specific users only. Targets: 1- users that are @mentioned in the text of the [Message](https://core.telegram.org/bots/api#message) object 2- if the bot's message is a reply to a message in the same chat and forum topic, sender of the original message.
      * @param ?string $placeholder The placeholder to be shown in the input field when the keyboard is active; 1-64 characters.
      */
-    public static function new(bool $resize = true, bool $singleUse = true, bool $alwaysShow = true, bool $selective = false, ?string $placeholder = null): self
+    public static function make(bool $resize = true, bool $singleUse = true, bool $alwaysShow = true, bool $selective = false, ?string $placeholder = null): self
     {
         return new static($resize, $singleUse, $selective, $alwaysShow, $placeholder);
+    }
+
+    public static function fromMtproto(array $replyMarkup): static
+    {
+        return new static(
+            $replyMarkup['resize'] ?? false,
+            $replyMarkup['single_use'] ?? false,
+            $replyMarkup['persistent'] ?? false,
+            $replyMarkup['selective'] ?? false,
+            $replyMarkup['placeholder'] ?? null,
+        );
     }
 
     /**
@@ -84,19 +82,19 @@ final class KeyboardMarkup extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function addText(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function text(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(KeyboardButton::Text($text, $color, $emojiId));
+        return $this->button(KeyboardButton::makeText($text, $color, $emojiId));
     }
 
     /**
      * Create simple texts keyboard.
      *
      */
-    public function addTexts(array ... $buttons): self
+    public function texts(array ... $buttons): self
     {
         \array_walk($buttons, function ($row) {
-            \array_map($this->addText(...), $row);
+            \array_map($this->text(...), $row);
             $this->row();
         });
         return $this;
@@ -110,9 +108,9 @@ final class KeyboardMarkup extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function addWebApp(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function webapp(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(KeyboardButton::WebApp($text, $url, $color, $emojiId));
+        return $this->button(KeyboardButton::WebApp($text, $url, $color, $emojiId));
     }
 
     /**
@@ -122,9 +120,9 @@ final class KeyboardMarkup extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function requestPoll(string $text, PollType $type = PollType::ALL, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function poll(string $text, PollType $type = PollType::ALL, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(KeyboardButton::Poll($text, $type, $color, $emojiId));
+        return $this->button(KeyboardButton::Poll($text, $type, $color, $emojiId));
     }
 
     /**
@@ -134,9 +132,9 @@ final class KeyboardMarkup extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function requestPollQuiz(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function quiz(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(KeyboardButton::Poll($text, PollType::QUIZ, $color, $emojiId));
+        return $this->poll($text, PollType::QUIZ, $color, $emojiId);
     }
 
     /**
@@ -146,9 +144,9 @@ final class KeyboardMarkup extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function requestPollRegular(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function pollRegular(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(KeyboardButton::Poll($text, PollType::REGULAR, $color, $emojiId));
+        return $this->poll($text, PollType::REGULAR, $color, $emojiId);
     }
 
     /**
@@ -158,9 +156,9 @@ final class KeyboardMarkup extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function requestLocation(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function location(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(KeyboardButton::Location($text, $color, $emojiId));
+        return $this->button(KeyboardButton::Location($text, $color, $emojiId));
     }
 
     /**
@@ -170,9 +168,9 @@ final class KeyboardMarkup extends Keyboard
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public function requestPhone(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
+    public function phone(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(KeyboardButton::Phone($text, $color, $emojiId));
+        return $this->button(KeyboardButton::Phone($text, $color, $emojiId));
     }
 
     /**
@@ -191,7 +189,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function requestUsers(string $text, int $buttonId, ?bool $bot = null, ?bool $premium = null, bool $name = false, bool $username = false, bool $photo = false, int $max = 1, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(KeyboardButton::RequestUsers($text, $buttonId, $bot, $premium, $name, $username, $photo, $max, $color, $emojiId));
+        return $this->button(KeyboardButton::RequestUsers($text, $buttonId, $bot, $premium, $name, $username, $photo, $max, $color, $emojiId));
     }
 
     /**
@@ -213,7 +211,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function requestGroup(string $text, int $buttonId, ?bool $creator = null, ?bool $hasUsername = null, ?bool $forum = null, ?bool $member = null, bool $name = false, bool $username = false, bool $photo = false, ?AdministratorRights $userAdminRights = null, ?AdministratorRights $botAdminRights = null, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(KeyboardButton::RequestGroup($text, $buttonId, $creator, $hasUsername, $forum, $member, $name, $username, $photo, $userAdminRights, $botAdminRights, $color, $emojiId));
+        return $this->button(KeyboardButton::RequestGroup($text, $buttonId, $creator, $hasUsername, $forum, $member, $name, $username, $photo, $userAdminRights, $botAdminRights, $color, $emojiId));
     }
 
     /**
@@ -234,7 +232,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function requestChannel(string $text, int $buttonId, ?bool $creator = null, ?bool $hasUsername = null, ?bool $member = null, bool $name = false, bool $username = false, bool $photo = false, ?AdministratorRights $userAdminRights = null, ?AdministratorRights $botAdminRights = null, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(KeyboardButton::RequestChannel($text, $buttonId, $creator, $hasUsername, $member, $name, $username, $photo, $botAdminRights, $userAdminRights, $color, $emojiId));
+        return $this->button(KeyboardButton::RequestChannel($text, $buttonId, $creator, $hasUsername, $member, $name, $username, $photo, $botAdminRights, $userAdminRights, $color, $emojiId));
     }
 
     /**
@@ -249,7 +247,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function requestBot(string $text, int $buttonId, ?string $name = null, ?string $username = null, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->addButton(KeyboardButton::RequestBot($text, $buttonId, $name, $username, $color, $emojiId));
+        return $this->button(KeyboardButton::RequestBot($text, $buttonId, $name, $username, $color, $emojiId));
     }
 
     #[\Override]
