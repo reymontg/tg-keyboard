@@ -36,7 +36,7 @@ abstract class KeyboardButton extends Button
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function Webapp(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): Webapp
+    public static function makeWebapp(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): Webapp
     {
         return new Webapp($text, $url, $color, $emojiId);
     }
@@ -49,7 +49,7 @@ abstract class KeyboardButton extends Button
      * @param Color    $color   Style of the button.
      * @param ?int     $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function Poll(string $text, PollType $type = PollType::ALL, Color $color = Color::NONE, ?int $emojiId = null): Poll
+    public static function makePoll(string $text, PollType $type = PollType::ALL, Color $color = Color::NONE, ?int $emojiId = null): Poll
     {
         return new Poll($text, $type, $color, $emojiId);
     }
@@ -61,7 +61,7 @@ abstract class KeyboardButton extends Button
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function Location(string $text, Color $color = Color::NONE, ?int $emojiId = null): Location
+    public static function makeLocation(string $text, Color $color = Color::NONE, ?int $emojiId = null): Location
     {
         return new Location($text, $color, $emojiId);
     }
@@ -73,7 +73,7 @@ abstract class KeyboardButton extends Button
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function Phone(string $text, Color $color = Color::NONE, ?int $emojiId = null): Phone
+    public static function makePhone(string $text, Color $color = Color::NONE, ?int $emojiId = null): Phone
     {
         return new Phone($text, $color, $emojiId);
     }
@@ -92,7 +92,7 @@ abstract class KeyboardButton extends Button
      * @param Color   $color    Style of the button.
      * @param ?int    $emojiId  Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function RequestUsers(string $text, int $buttonId, ?bool $bot = null, ?bool $premium = null, bool $name = false, bool $username = false, bool $photo = false, int $max = 1, Color $color = Color::NONE, ?int $emojiId = null): RequestUsers
+    public static function makeRequestUsers(string $text, int $buttonId, ?bool $bot = null, ?bool $premium = null, bool $name = false, bool $username = false, bool $photo = false, int $max = 1, Color $color = Color::NONE, ?int $emojiId = null): RequestUsers
     {
         return new RequestUsers($text, $buttonId, $bot, $premium, $name, $username, $photo, $max, $color, $emojiId);
     }
@@ -114,7 +114,7 @@ abstract class KeyboardButton extends Button
      * @param Color                $color           Style of the button.
      * @param ?int                 $emojiId         Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function RequestGroup(string $text, int $buttonId, ?bool $creator = null, ?bool $hasUsername = null, ?bool $forum = null, ?bool $member = null, bool $name = false, bool $username = false, bool $photo = false, ?AdministratorRights $userAdminRights = null, ?AdministratorRights $botAdminRights = null, Color $color = Color::NONE, ?int $emojiId = null): RequestGroup
+    public static function makeRequestGroup(string $text, int $buttonId, ?bool $creator = null, ?bool $hasUsername = null, ?bool $forum = null, ?bool $member = null, bool $name = false, bool $username = false, bool $photo = false, ?AdministratorRights $userAdminRights = null, ?AdministratorRights $botAdminRights = null, Color $color = Color::NONE, ?int $emojiId = null): RequestGroup
     {
         return new RequestGroup($text, $buttonId, $creator, $hasUsername, $forum, $member, $name, $username, $photo, $userAdminRights, $botAdminRights, $color, $emojiId);
     }
@@ -135,7 +135,7 @@ abstract class KeyboardButton extends Button
      * @param Color                $color           Style of the button.
      * @param ?int                 $emojiId         Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function RequestChannel(string $text, int $buttonId, ?bool $creator = null, ?bool $hasUsername = null, ?bool $member = null, bool $name = false, bool $username = false, bool $photo = false, ?AdministratorRights $userAdminRights = null, ?AdministratorRights $botAdminRights = null, Color $color = Color::NONE, ?int $emojiId = null): RequestChannel
+    public static function makeRequestChannel(string $text, int $buttonId, ?bool $creator = null, ?bool $hasUsername = null, ?bool $member = null, bool $name = false, bool $username = false, bool $photo = false, ?AdministratorRights $userAdminRights = null, ?AdministratorRights $botAdminRights = null, Color $color = Color::NONE, ?int $emojiId = null): RequestChannel
     {
         return new RequestChannel($text, $buttonId, $creator, $hasUsername, $member, $name, $username, $photo, $userAdminRights, $botAdminRights, $color, $emojiId);
     }
@@ -150,7 +150,7 @@ abstract class KeyboardButton extends Button
      * @param Color   $color    Style of the button.
      * @param ?int    $emojiId  Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function RequestBot(string $text, int $buttonId, ?string $name = null, ?string $username = null, Color $color = Color::NONE, ?int $emojiId = null): RequestBot
+    public static function makeRequestBot(string $text, int $buttonId, ?string $name = null, ?string $username = null, Color $color = Color::NONE, ?int $emojiId = null): RequestBot
     {
         return new RequestBot($text, $buttonId, $name, $username, $color, $emojiId);
     }

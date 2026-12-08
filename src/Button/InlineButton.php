@@ -63,7 +63,7 @@ abstract class InlineButton extends Button
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function Webapp(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): Webapp
+    public static function makeWebapp(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): Webapp
     {
         return new Webapp($text, $url, $color, $emojiId);
     }
@@ -79,7 +79,7 @@ abstract class InlineButton extends Button
      * @param Color   $color       Style of the button.
      * @param ?int    $emojiId     Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function LoginUrl(string $text, string $url, ?string $forwardText = null, ?string $username = null, bool $writeAccess = false, Color $color = Color::NONE, ?int $emojiId = null): LoginUrl
+    public static function makeLoginUrl(string $text, string $url, ?string $forwardText = null, ?string $username = null, bool $writeAccess = false, Color $color = Color::NONE, ?int $emojiId = null): LoginUrl
     {
         return new LoginUrl($text, $url, $forwardText, $username, $writeAccess, $color, $emojiId);
     }
@@ -91,7 +91,7 @@ abstract class InlineButton extends Button
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function Game(string $text, Color $color = Color::NONE, ?int $emojiId = null): Game
+    public static function makeGame(string $text, Color $color = Color::NONE, ?int $emojiId = null): Game
     {
         return new Game($text, $color, $emojiId);
     }
@@ -103,7 +103,7 @@ abstract class InlineButton extends Button
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function Buy(string $text, Color $color = Color::NONE, ?int $emojiId = null): Buy
+    public static function makeBuy(string $text, Color $color = Color::NONE, ?int $emojiId = null): Buy
     {
         return new Buy($text, $color, $emojiId);
     }
@@ -115,7 +115,7 @@ abstract class InlineButton extends Button
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function SwitchInline(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): SwitchInline
+    public static function makeSwitchInline(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): SwitchInline
     {
         return new SwitchInline($text, $query, $color, $emojiId);
     }
@@ -128,7 +128,7 @@ abstract class InlineButton extends Button
      * @param Color  $color   Style of the button.
      * @param ?int   $emojiId Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on [Fragment](https://fragment.com/) or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
      */
-    public static function SwitchInlineCurrent(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): SwitchInlineCurrent
+    public static function makeSwitchInlineCurrent(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): SwitchInlineCurrent
     {
         return new SwitchInlineCurrent($text, $query, $color, $emojiId);
     }
@@ -145,7 +145,7 @@ abstract class InlineButton extends Button
      * @param bool|null $allowGroups   Whether group and supergroup chats can be chosen
      * @param bool|null $allowChannels Whether channel chats can be chosen
      */
-    public static function SwitchInlineFilter(string $text, string $query = '', Color $color = Color::NONE, ?int $emojiId = null, bool $allowUsers = true, ?bool $allowBots = null, ?bool $allowGroups = null, ?bool $allowChannels = null): SwitchInlineFilter
+    public static function makeSwitchInlineFilter(string $text, string $query = '', Color $color = Color::NONE, ?int $emojiId = null, bool $allowUsers = true, ?bool $allowBots = null, ?bool $allowGroups = null, ?bool $allowChannels = null): SwitchInlineFilter
     {
         return new SwitchInlineFilter($text, $query, $allowUsers, $allowBots, $allowGroups, $allowChannels, $color, $emojiId);
     }
