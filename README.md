@@ -168,8 +168,9 @@ keyboard call.
 | `makeLoginUrl($text, $url, ...)` | `login_url` |
 | `makeGame($text)` | `callback_game` |
 | `makeBuy($text)` | `pay` |
-| `makeSwitchInline($text, $query)` | `switch_inline_query_current_chat` |
-| `makeSwitchInlineOther(...)` | `switch_inline_query_chosen_chat` |
+| `makeSwitchInline(...)` | `switch_inline_query` |
+| `makeSwitchInlineCurrent($text, $query)` | `switch_inline_query_current_chat` |
+| `makeSwitchInlineFilter(...)` | `switch_inline_query_chosen_chat` |
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
