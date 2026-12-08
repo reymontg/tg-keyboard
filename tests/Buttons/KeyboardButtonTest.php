@@ -10,10 +10,10 @@ class KeyboardButtonTest extends TestCase
 {
     public function testPeer(): void
     {
-        $button0 = KeyboardButton::RequestBot('hello', 0);
-        $button1 = KeyboardButton::RequestUsers('hello', 0);
-        $button2 = KeyboardButton::RequestGroup('hello', 0);
-        $button3 = KeyboardButton::RequestChannel('hello', 0);
+        $button0 = KeyboardButton::makeRequestBot('hello', 0);
+        $button1 = KeyboardButton::makeRequestUsers('hello', 0);
+        $button2 = KeyboardButton::makeRequestGroup('hello', 0);
+        $button3 = KeyboardButton::makeRequestChannel('hello', 0);
         $rawButton0 = [
             'text' => 'hello',
             'request_managed_bot' => [
@@ -59,7 +59,7 @@ class KeyboardButtonTest extends TestCase
 
     public function testWebApp(): void
     {
-        $button = KeyboardButton::WebApp('hello', 'https://example.com');
+        $button = KeyboardButton::makeWebApp('hello', 'https://example.com');
         $expected = [
             'text' => 'hello',
             'web_app' => [
@@ -82,7 +82,7 @@ class KeyboardButtonTest extends TestCase
 
     public function testPhone(): void
     {
-        $button = KeyboardButton::Phone('send-phone');
+        $button = KeyboardButton::makePhone('send-phone');
         $expected = [
             'text' => 'send-phone',
             'request_contact' => true,
@@ -93,7 +93,7 @@ class KeyboardButtonTest extends TestCase
 
     public function testLocation(): void
     {
-        $button = KeyboardButton::Location('send-location');
+        $button = KeyboardButton::makeLocation('send-location');
         $expected = [
             'text' => 'send-location',
             'request_location' => true,
@@ -104,7 +104,7 @@ class KeyboardButtonTest extends TestCase
 
     public function testPoll(): void
     {
-        $button = KeyboardButton::Poll('send-poll', PollType::QUIZ);
+        $button = KeyboardButton::makePoll('send-poll', PollType::QUIZ);
         $expected = [
             'text' => 'send-poll',
             'request_poll' => 'quiz',

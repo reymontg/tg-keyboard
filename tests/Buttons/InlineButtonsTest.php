@@ -9,7 +9,7 @@ class InlineButtonsTest extends TestCase
 {
     public function testBuy(): void
     {
-        $button = InlineButton::Buy('hello');
+        $button = InlineButton::makeBuy('hello');
         $expected = [
             'text' => 'hello',
             'pay' => true,
@@ -20,7 +20,7 @@ class InlineButtonsTest extends TestCase
 
     public function testGame(): void
     {
-        $button = InlineButton::Game('hello');
+        $button = InlineButton::makeGame('hello');
         $expected = [
             'text' => 'hello',
             'callback_game' => '',
@@ -64,9 +64,9 @@ class InlineButtonsTest extends TestCase
 
     public function testLoginUrl(): void
     {
-        $button1 = InlineButton::LoginUrl('please-login', 'https://example.com');
-        $button2 = InlineButton::LoginUrl('please-login', 'https://example.com', 'bye');
-        $button3 = InlineButton::LoginUrl('please-login', 'https://example.com', 'bye', 'mahdi', true);
+        $button1 = InlineButton::makeLoginUrl('please-login', 'https://example.com');
+        $button2 = InlineButton::makeLoginUrl('please-login', 'https://example.com', 'bye');
+        $button3 = InlineButton::makeLoginUrl('please-login', 'https://example.com', 'bye', 'mahdi', true);
         $rawButton1 = [
             'login_url' => [
                 'url' => 'https://example.com',
@@ -99,9 +99,9 @@ class InlineButtonsTest extends TestCase
 
     public function testSwitchInline(): void
     {
-        $button1 = InlineButton::SwitchInline('hello', 'test');
-        $button2 = InlineButton::SwitchInlineCurrent('hello', 'test');
-        $button3 = InlineButton::SwitchInlineFilter('hello', 'test');
+        $button1 = InlineButton::makeSwitchInline('hello', 'test');
+        $button2 = InlineButton::makeSwitchInlineCurrent('hello', 'test');
+        $button3 = InlineButton::makeSwitchInlineFilter('hello', 'test');
         $rawButton1 = [
             'switch_inline_query' => 'test',
             'text' => 'hello'
