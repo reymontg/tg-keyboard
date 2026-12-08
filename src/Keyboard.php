@@ -40,11 +40,14 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
     /**
      * Apply the callback if the given "value" is (or resolves to) truthy.
      *
-     * @param \Closure($this)|null $callback
-     * @param \Closure($this)|null $default
+     * @param \Closure(static)|null $callback
+     * @param \Closure(static)|null $default
      */
     public function when($value, ?\Closure $callback = null, ?\Closure $default = null): static
     {
+        $callback ??= static fn ($k) => null;
+        $default  ??= static fn ($k) => null;
+
         if ($value) {
             $callback($this);
         } elseif ($default) {
@@ -115,18 +118,26 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
      */
     public function remove(): static
     {
-        if (empty($rows = $this->rows) && empty($endButtons = \end($rows))) {
+        $rows = $this->rows();
+
+        if ($rows === []) {
             throw new \RangeException("Keyboard array is empty");
         }
 
-        $endRow    = \array_keys($rows);
-        $endButton = \array_keys($endButtons);
+        $endRowIndex = \array_key_last($rows);
+        $endRow = $this->rows[$endRowIndex];
 
-        if (\count($endButtons) == 1) {
-            unset($this->rows[\end($endRow)]);
+        if ($endRow === []) {
+            unset($this->rows[$endRowIndex]);
+            return $this;
         }
 
-        unset($this->rows[\end($endRow)][\end($endButton)]);
+        $endButtonIndex = \array_key_last($endRow);
+        unset($this->rows[$endRowIndex][$endButtonIndex]);
+
+        if ($this->rows[$endRowIndex] === []) {
+            unset($this->rows[$endRowIndex]);
+        }
 
         return $this;
     }
@@ -169,9 +180,16 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
     {
         $keyboard = match ($replyMarkup['_']) {
             'replyInlineMarkup' => KeyboardInline::make(),
-            'replyKeyboardHide' => KeyboardHide::fromMtproto($replyMarkup),
-            'replyKeyboardMarkup' => KeyboardMarkup::fromMtproto($replyMarkup),
-            'replyKeyboardForceReply' => KeyboardForceReply::fromMtproto($replyMarkup),
+            'replyKeyboardHide' => KeyboardHide::make($replyMarkup['selective'] ?? false),
+            'replyKeyboardMarkup' => KeyboardMarkup::make(
+                $replyMarkup['resize'] ?? false,     $replyMarkup['single_use'] ?? false,
+                $replyMarkup['persistent'] ?? false, $replyMarkup['selective'] ?? false,
+                $replyMarkup['placeholder'] ?? null
+            ),
+            'replyKeyboardForceReply' => KeyboardForceReply::make(
+                $replyMarkup['selective'] ?? false,
+                $replyMarkup['placeholder'] ?? null
+            ),
             default => null,
         };
 
@@ -179,7 +197,9 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
 
         foreach ($replyMarkup['rows'] ?? [] as ['buttons' => $buttons]) {
             foreach ($buttons as $button) {
-                $text = $button['text'];
+                $text    = $button['text'];
+                $emojiId = $button['style']['icon'] ?? null;
+                $color   = Color::fromMtproto($button['style'] ?? []);
 
                 if ($button['_'] === 'keyboardButtonSwitchInline') {
                     $query = $button['query'];
@@ -214,7 +234,7 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
                             'text' => $text,
                             'buttonId' => $buttonId,
                             'creator' => $array_key_get($peerType, 'creator'),
-                            'has,sername' => $array_key_get($peerType, 'has_username'),
+                            'hasUsername' => $array_key_get($peerType, 'has_username'),
                             'botAdminRights'  => $botAdminRights,
                             'userAdminRights' => $botAdminRights,
                         ];
@@ -273,11 +293,8 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
                     };
                 }
 
-                if (isset($button['style'])) {
-                    $button->emojiId($button['style']['icon'] ?? null);
-                    $button->color(Color::fromMtproto($button['style'] ?? []));
-                }
-
+                $button->emojiId($emojiId);
+                $button->color($color);
                 $keyboard->button($button);
             }
             $keyboard->row();
@@ -310,8 +327,7 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
                     isset($button['switch_inline_query']) => InlineButton::SwitchInline($text, $query),
                     isset($button['switch_inline_query_current_chat']) => InlineButton::SwitchInlineCurrent($text, $query),
                     isset($button['switch_inline_query_chosen_chat'])  => InlineButton::SwitchInlineFilter(
-                        $text,
-                        $query,
+                        $text, $query,
                         $button['switch_inline_query_chosen_chat']['allow_user_chats']    ?? null,
                         $button['switch_inline_query_chosen_chat']['allow_bot_chats']     ?? null,
                         $button['switch_inline_query_chosen_chat']['allow_group_chats']   ?? null,
