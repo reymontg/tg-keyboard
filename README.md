@@ -1,14 +1,19 @@
 # tg-keyboard
-A keyboard builder for Telegram Api & Mtproto syntax
+
+A keyboard builder for Telegram Bot API & MTProto (MadelineProto) syntax.
+
+Build, modify, convert and serialize Telegram keyboards with a fluent,
+object-oriented API — one codebase, two output formats.
+
 <div id="top"></div>
 
 <!-- TABLE OF CONTENTS -->
 <details>
   <summary>Table of Contents</summary>
   <ol>
+    <li><a href="#requirements">Requirements</a></li>
     <li><a href="#installation">Installation</a></li>
-    <li>
-        <a href="#usage">Usage</a>
+    <li><a href="#usage">Usage</a>
         <ol>
             <li><a href="#defining-a-keyboard">Defining a Keyboard</a></li>
             <li><a href="#defining-buttons">Defining Buttons</a></li>
@@ -21,18 +26,30 @@ A keyboard builder for Telegram Api & Mtproto syntax
                     <li><a href="#as-stack">As Stack</a></li>
                 </ol>
             </li>
+            <li><a href="#conditional-buttons">Conditional Buttons</a></li>
             <li><a href="#keyboardforcereply-and-keyboardhide">KeyboardForceReply and KeyboardHide</a></li>
             <li><a href="#keyboard-peer-type">Keyboard Peer Type</a></li>
-            <li><a href="#convert-keyboards">Convert To Api & Mtproto Keyboard (and the opposite)</a>
+            <li><a href="#buttons-color-and-emoji">Buttons Color & Emoji</a></li>
+            <li>
+                <a href="#convert-keyboards">Convert Keyboards (Bot API ↔ MTProto)</a>
                 <ol>
                     <li><a href="#telegram-api">Telegram API</a></li>
-                    <li><a href="#mtproto">Mtproto</a></li>
+                    <li><a href="#mtproto">MTProto</a></li>
                 </ol>
             </li>
+            <li><a href="#iterating-a-keyboard">Iterating a Keyboard</a></li>
         </ol>
     </li>
+    <li><a href="#testing">Testing</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+    <li><a href="#license">License</a></li>
   </ol>
 </details>
+
+## Requirements
+
+- PHP 8.3+
+- Composer
 
 ## Installation
 
@@ -46,312 +63,433 @@ composer require reymon/tg-keyboard
 
 ## Usage
 
-If you need to create a keyboard you can use the classes provided by this package as a drop-in replacement.
+If you need to create a keyboard you can use the classes provided by this
+package as a drop-in replacement for raw arrays.
 
 This is best explained with an example:
 
 ```php
-KeyboardMarkup::new()
-        ->singleUse()
-        ->addButton(KeyboardButton::Text('Cancel'))
-        ->addButton(KeyboardButton::Text('OK'));
+use Reymon\Type\Button\KeyboardButton;
+use Reymon\Type\Keyboard\KeyboardMarkup;
+
+KeyboardMarkup::make()
+    ->singleUse()
+    ->button(KeyboardButton::makeText('Cancel'))
+    ->button(KeyboardButton::makeText('OK'));
 ```
 
-A ReplyKeyboardMarkup is created by calling the static `new()` method on `KeyboardMarkup`. After that every field,
-like `singleUse`, ... add some extras. Buttons can be added by calling
-the `addButton()` method. We have a detailed look on that later.
+A `ReplyKeyboardMarkup` is created by calling the static `make()` method on
+`KeyboardMarkup`. After that every field, like `singleUse()`, adds some
+extras. Buttons are added with `button()`. We take a detailed look at that
+later.
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
 ### Defining a Keyboard
 
-You can create a keyboard by calling the static `new()` method on its class.
+There are four keyboard types:
 
-After that you can chain methods to set additional fields that are available in the Bot API. This is done by calling the
-`placeholder()` method.
+| Class | Bot API type | MTProto type |
+|---|---|---|
+| `KeyboardMarkup` | `ReplyKeyboardMarkup` | `replyKeyboardMarkup` |
+| `KeyboardInline` | `InlineKeyboardMarkup` | `replyInlineMarkup` |
+| `KeyboardForceReply` | `ForceReply` | `replyKeyboardForceReply` |
+| `KeyboardHide` | `ReplyKeyboardRemove` | `replyKeyboardHide` |
+
+Create a keyboard by calling the static `make()` method on its class, then
+chain methods to set the fields available in the Bot API:
 
 ```php
-KeyboardMarkup::new()
-    ->placeholder('Placeholder');
+KeyboardMarkup::make()
+    ->placeholder('Type here...')
+    ->alwaysShow()
+    ->selective();
+```
+
+Every setter is fluent — it returns the same instance, so calls can be
+chained freely. The equivalent plain constructor is also available:
+
+```php
+new KeyboardMarkup(
+    resize:      true,   // resize_keyboard / resize
+    singleUse:   true,   // one_time_keyboard / single_use
+    alwaysShow:  true,   // is_persistent / persistent
+    selective:   false,  // selective
+    placeholder: null,   // input_field_placeholder / placeholder
+);
 ```
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
 ### Defining Buttons
 
-The Buttons are created in the different way:
+Buttons are created through named constructors on `KeyboardButton` (reply
+keyboards) or `InlineButton` (inline keyboards):
 
 ```php
-$button = KeyboardButton::Phone('Send my Contact');
-$button->getText();
-$button->setText('Give me contact');
+use Reymon\Type\Button\KeyboardButton;
+use Reymon\Type\Button\InlineButton;
+
+$button = KeyboardButton::makePhone('Send my Contact');
+$button->text(); // 'Send my Contact'
+$button->text('Give me contact');
 ```
 
-This is done the same way for `InlineButton`:
+The same works for `InlineButton`:
 
 ```php
-$button = InlineButton::Url('hello','https://example.com');
-$button->getUrl();
-$button->setUrl('github.com');
+$button = InlineButton::makeUrl('hello', 'https://example.com');
+$button->url(); // 'https://example.com'
+$button->url('https://github.com');
 ```
+
+All setters are fluent, so you can build a button inline inside the
+keyboard call.
+
+**Available reply keyboard buttons** (`KeyboardButton`):
+
+| Factory | Bot API output |
+|---|---|
+| `makeText($text)` | `text` |
+| `makePhone($text)` | `request_contact` |
+| `makeLocation($text)` | `request_location` |
+| `makePoll($text, PollType $type)` | `request_poll` |
+| `makeWebapp($text, $url)` | `web_app` |
+| `makeRequestUsers(...)` / `makeRequestGroup(...)` / `makeRequestChannel(...)` / `makeRequestBot(...)` | `request_users` / `request_chat` / `request_managed_bot` |
+
+**Available inline keyboard buttons** (`InlineButton`):
+
+| Factory | Bot API output |
+|---|---|
+| `makeUrl($text, $url)` | `url` |
+| `makeCallback($text, $data)` | `callback_data` |
+| `makeCopyText($text, $text)` | `copy_text` |
+| `makeWebapp($text, $url)` | `web_app` |
+| `makeLoginUrl($text, $url, ...)` | `login_url` |
+| `makeGame($text)` | `callback_game` |
+| `makeBuy($text)` | `pay` |
+| `makeSwitchInline($text, $query)` | `switch_inline_query_current_chat` |
+| `makeSwitchInlineOther(...)` | `switch_inline_query_chosen_chat` |
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
 ### Bind Buttons to a Keyboard
 
-The keyboard does not work without any buttons, so you need to pass the buttons to the keyboard. There are a few ways to
-do this.
+The keyboard does not work without any buttons, so you need to pass the
+buttons to the keyboard. There are a few ways to do this.
 
 #### By Row
 
 ```php
-KeyboardMarkup::new()
+KeyboardMarkup::make()
     ->row(
-        KeyboardButton::Text('Cancel'),
-        KeyboardButton::Text('OK')
+        KeyboardButton::makeText('Cancel'),
+        KeyboardButton::makeText('OK')
     );
 ```
 
 If you need more than one row, call `row()` multiple times:
 
 ```php
-KeyboardInline::new()
+KeyboardInline::make()
     ->row(
-        InlineButton::Callback('1', 'page-1'),
-        InlineButton::Callback('2', 'page-2'),
-        InlineButton::Callback('3', 'page-3')
+        InlineButton::makeCallback('1', 'page-1'),
+        InlineButton::makeCallback('2', 'page-2'),
+        InlineButton::makeCallback('3', 'page-3')
     )
     ->row(
-        InlineButton::Callback('prev', 'page-prev'),
-        InlineButton::Callback('next', 'page-next')
+        InlineButton::makeCallback('prev', 'page-prev'),
+        InlineButton::makeCallback('next', 'page-next')
     );
 ```
-You can add array of callbacks or texts keyboard in another way!
+
+You can also add rows of buttons from arrays in one call:
+
 ```php
-KeyboardInline::new()
-    ->addCallbacks([
-        '1' => 'page-1',
-        '2' => 'page-2',
-        '3' => 'page-3',
-    ],[
-        'prev' => 'page-prev',
-        'next' => 'page-next'
-    ]);
+KeyboardInline::make()->callbacks(
+    ['1' => 'page-1', '2' => 'page-2', '3' => 'page-3'],
+    ['prev' => 'page-prev', 'next' => 'page-next'],
+);
 ```
+
 ```php
-KeyboardMarkup::new()
-    ->addTexts([
-       'Cancel',
-       'Ok'
-    ]);
+KeyboardMarkup::make()->texts([
+    'Cancel',
+    'Ok',
+]);
 ```
-You can even use these methods
 
-for InlineKeyboard:
+Convenience builders are also available directly on the keyboards:
 
-* [addCallback](src/Keyboard/KeyboardInline.php#L37)
-* [addCallbacks](src/Keyboard/KeyboardInline.php#L47)
-* [addCopyText](src/Keyboard/KeyboardInline.php#L62)
-* [addUrl](src/Keyboard/KeyboardInline.php#L73)
-* [addWebApp](src/Keyboard/KeyboardInline.php#L84)
-* [addLoginUrl](src/Keyboard/KeyboardInline.php#L98)
-* [addGame](src/Keyboard/KeyboardInline.php#L108)
-* [addBuy](src/Keyboard/KeyboardInline.php#L118)
-* [addSwitchInline](src/Keyboard/KeyboardInline.php#L129)
-* [addSwitchInlineCurrent](src/Keyboard/KeyboardInline.php#L140)
-* [addSwitchInlineFilter](src/Keyboard/KeyboardInline.php#L155)
-  
-and for ReplyKeyboard:
+For inline keyboards:
 
-* [addText](src/Keyboard/KeyboardMarkup.php#L74)
-* [addTexts](src/Keyboard/KeyboardMarkup.php#L84)
-* [addWebApp](src/Keyboard/KeyboardMarkup.php#L99)
-* [requestPoll](src/Keyboard/KeyboardMarkup.php#L109)
-* [requestPollQuiz](src/Keyboard/KeyboardMarkup.php#L119)
-* [requestPollRegular](src/Keyboard/KeyboardMarkup.php#L129)
-* [requestLocation](src/Keyboard/KeyboardMarkup.php#L139)
-* [requestPhone](src/Keyboard/KeyboardMarkup.php#L149)
-* [requestUsers](src/Keyboard/KeyboardMarkup.php#L166)
-* [requestGroup](src/Keyboard/KeyboardMarkup.php#L186)
-* [requestChannel](src/Keyboard/KeyboardMarkup.php#L205)
+* `callback()` / `callbacks()`
+* `url()` / `urls()`
+* `copyText()`
+* `webapp()`
+* `loginUrl()`
+* `game()`
+* `buy()`
+* `switchInline()` / `switchInlineCurrent()` / `switchInlineFilter()`
+
+and for reply keyboards:
+
+* `text()` / `texts()`
+* `webapp()`
+* `poll()` (and `pollQuiz()` / `pollRegular()`)
+* `phone()` / `location()`
+* `requestUsers()` / `requestGroup()` / `requestChannel()` / `requestBot()`
 
 #### By Button
 
 ```php
-KeyboardMarkup::new()
-    ->addButton(KeyboardButton::Text('First Button'))
-    ->addButton(KeyboardButton::Text('Second Button'));
+KeyboardMarkup::make()
+    ->button(KeyboardButton::makeText('First Button'))
+    ->button(KeyboardButton::makeText('Second Button'));
 ```
 
-If you need more than one row, just call the row method without arguments, and continue calling `addButton()`:
+If you need more than one row, call `row()` without arguments and continue
+adding buttons:
 
 ```php
-KeyboardInline::new()
-    ->addButton(
-        InlineButton::Callback('A','answer-a'),
-        InlineButton::Callback('B','answer-b')
+KeyboardInline::make()
+    ->button(
+        InlineButton::makeCallback('A', 'answer-a'),
+        InlineButton::makeCallback('B', 'answer-b')
     )
     ->row()
-    ->addButton(
-        InlineButton::Callback('C', 'answer-c'),
-        InlineButton::Callback('D', 'answer-d')
+    ->button(
+        InlineButton::makeCallback('C', 'answer-c'),
+        InlineButton::makeCallback('D', 'answer-d')
     );
 ```
 
-It's up to you if you define your buttons inline like in these examples or if you'd like to generate a whole row beforehand and
-pass the variable to the `row()` method.
+It's up to you whether you define your buttons inline like in these
+examples, or generate a whole row beforehand and pass the variable to the
+`row()` method.
 
-You can remove the last button by calling `remove` method here is an example :
+You can remove the last button with the `remove()` method:
 
 ```php
-KeyboardInline::new()
-    ->addButton(InlineButton::Callback('A', 'answer-a'))
-    ->addButton(InlineButton::Callback('B', 'answer-b'))
+KeyboardInline::make()
+    ->button(InlineButton::makeCallback('A', 'answer-a'))
+    ->button(InlineButton::makeCallback('B', 'answer-b'))
     ->row()
-    ->addButton(InlineButton::Callback('C', 'answer-c'))
-    ->addButton(InlineButton::Callback('D', 'answer-d'))
+    ->button(InlineButton::makeCallback('C', 'answer-c'))
+    ->button(InlineButton::makeCallback('D', 'answer-d'))
     ->remove();
 ```
-In this example button D will remove from buttons.
+
+In this example the button `D` is removed. When the last row becomes empty
+by removing its buttons, the row itself is removed as well.
 
 #### By Coordinates
 
-You can add button to each coordinates you want! (Note that coordinates start from 0 just like array indexes.)
-for example imagine we have this keyboard :
+You can manipulate buttons at any coordinate you want. Note that
+coordinates start from `0`, just like array indexes.
+
+Imagine we have this keyboard:
+
 ```php
-$keyboard = KeyboardInline::new()
-    ->addButton(InlineButton::Callback('Numbers', 'Numbers'))
-    ->addButton(InlineButton::Callback('Status', 'Status'))
+$keyboard = KeyboardInline::make()
+    ->button(InlineButton::makeCallback('Numbers', 'Numbers'))
+    ->button(InlineButton::makeCallback('Status', 'Status'))
     ->row()
-    ->addButton(InlineButton::Callback('Add', 'Add'))
-    ->addButton(InlineButton::Callback('Remove', 'Remove'));
+    ->button(InlineButton::makeCallback('Add', 'Add'))
+    ->button(InlineButton::makeCallback('Remove', 'Remove'));
 ```
-we can add new button with it coordinates(raw and column) by calling `addToCoordinates` method.
-This methods will add new button in the coordinate that you passed and shift next buttons of the coordinates.
-This picture show you the position of new button :
+
+`addToCoordinates(row, column, $button)` inserts a new button at the given
+coordinate and shifts the following buttons of that row to the right:
 
 ![addToCoordinates](./assets/add-to-coordinates.png)
+
 ```php
-$keyboard->addToCoordinates(0, 1, InlineButton::Callback('Middle','Middle'));
+$keyboard->addToCoordinates(0, 1, InlineButton::makeCallback('Middle', 'Middle'));
 ```
-The results should like this image :
+
+The result looks like this:
 
 ![addToCoordinatesResult](./assets/add-to-coordinates-result.png)
 
-You can also replace into specific coordinates unlike `addToCoordinates` the `replaceIntoCoordinates` method will replace
-your new button into passed coordinate for example if we want to replace Add in this example like this picture :
-
-![replaceIntoCoordinates](./assets/replace-Into-coordinates.png)
-
-we should use this code :
+Unlike `addToCoordinates()`, `replaceIntoCoordinates(row, column, $button)`
+replaces the button at the given coordinate. To replace `Add`:
 
 ```php
-$keyboard->replaceIntoCoordinates(1, 0, InlineButton::Callback('Replaced Add','Add'));
+$keyboard->replaceIntoCoordinates(1, 0, InlineButton::makeCallback('Replaced Add', 'Add'));
 ```
-The result should like this image :
 
 ![replaceIntoCoordinatesResult](./assets/replace-Into-coordinates-result.png)
 
-You can also remove the button by it's coordinates for example if we want remove Add button(in last example) 
-we should run this code:
+You can also remove a button — and optionally the following `count` buttons
+— by its coordinates:
 
 ```php
-$keyboard->removeFromCoordinates(1,0);
+$keyboard->removeFromCoordinates(1, 0);      // remove a single button
+$keyboard->removeFromCoordinates(0, 0, 2);   // remove two buttons from the start of row 0
 ```
+
+When a row becomes empty by removal, the row itself is removed from the
+keyboard.
+
+<p align="right">(<a href="#top">back to top</a>)</p>
 
 #### As Stack
 
-If you want to add a bunch of buttons that have each a row for themselves you can use the `Stack()` method.
+If you want to add a bunch of buttons that each get a row of their own, use
+the `stack()` method:
 
 ```php
-KeyboardInline::new()
-    ->Stack(
-        InlineButton::LoginUrl('Login','https://example.com/login'),
-        InlineButton::Url('Visit Homepage','https://example.com')
+KeyboardInline::make()
+    ->stack(
+        InlineButton::makeLoginUrl('Login', 'https://example.com/login'),
+        InlineButton::makeUrl('Visit Homepage', 'https://example.com'),
     );
 ```
 
+**You can mix and match the `row()`, `stack()` and `button()` methods as it
+fits your needs.**
 
-**You can mix and match the `row()`, `Stack()` and `addButton()` methods as it fits your needs.**
+<p align="right">(<a href="#top">back to top</a>)</p>
+
+### Conditional Buttons
+
+Sometimes a button should only exist when a condition holds. The `when()`
+and `whenButton()` methods keep that logic declarative and fluent:
+
+```php
+$isAdmin = /* ... */;
+
+KeyboardInline::make()
+    // Applies the callable only when the condition is truthy
+    ->when($isAdmin, static fn (KeyboardInline $kb) => $kb->callback('Admin panel', 'admin'))
+    // Adds a button when truthy — or a fallback button when falsy
+    ->whenButton($isAdmin,
+        InlineButton::makeCallback('Delete', 'delete'),
+        InlineButton::makeCallback('Report', 'report'),
+    );
+```
+
+- `when($condition, ?callable $then = null, ?callable $else = null)` runs
+  `$then` or `$else` on the keyboard and returns the keyboard for chaining.
+- `whenButton($condition, ?Button $button = null, ?Button $default = null, bool $row = false)`
+  adds one of the two buttons (pass `row: true` to start a fresh row first).
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
 ### KeyboardForceReply and KeyboardHide
 
-KeyboardForceReply and KeyboardHide can be used the same way as a normal keyboard, but they do not receive any buttons:
+`KeyboardForceReply` and `KeyboardHide` are used like a normal keyboard,
+but they do not accept any buttons (calling `button()` throws a
+`KeyboardException`):
 
 ```php
-$keyboard = KeyboardHide::new();
+$keyboard = KeyboardHide::make();                 // ReplyKeyboardRemove
+$keyboard = KeyboardHide::make(selective: true);
 ```
 
 ```php
-KeyboardForceReply::new()
-    ->addButton(KeyboardButton::Text('Hello please reply'))
-    ->placeholder('must reply');
+KeyboardForceReply::make()                        // ForceReply
+    ->placeholder('Reply here...')
+    ->singleUse();                                // single_use (MTProto)
 ```
+
+Both still support `selective()` and — for `KeyboardForceReply` — the
+validated `placeholder()` (1–64 characters, throws `LengthException`
+otherwise).
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
 ### Keyboard Peer Type
 
-We have 3 types of peer type can be requested by bots RequestUsers , RequestGroup and RequestChannel
+Bots can request three kinds of peer: users, groups and channels.
 
 ```php
-KeyboardMarkup::new()
-    ->addButton(KeyboardButton::PeerUsers('Request for user', 0, bot: false));
+KeyboardMarkup::make()
+    ->button(KeyboardButton::makeRequestUsers('Request for user', 0, bot: false));
 ```
-```php
-KeyboardMarkup::new()
-    ->addButton(KeyboardButton::PeerGroup('Request for chat', 1));
-```
-```php
-KeyboardMarkup::new()
-    ->addButton(KeyboardButton::PeerChannel('Request for channel', 2));
-```
-**You can also use easier syntax to create better one**
 
 ```php
-KeyboardMarkup::new()
-    ->requestUsers('Request for user', 0);
+KeyboardMarkup::make()
+    ->button(KeyboardButton::makeRequestGroup('Request for chat', 1));
 ```
+
 ```php
-KeyboardMarkup::new()
-    ->requestGroup('Request for chat', 1);
+KeyboardMarkup::make()
+    ->button(KeyboardButton::makeRequestChannel('Request for channel', 2));
 ```
+
+**Or use the shorter keyboard syntax:**
+
 ```php
-KeyboardMarkup::new()
-    ->requestChannel('Request for broadcast', 2);
+KeyboardMarkup::make()->requestUsers('Request for user', 0);
+KeyboardMarkup::make()->requestGroup('Request for chat', 1);
+KeyboardMarkup::make()->requestChannel('Request for broadcast', 2);
 ```
+
+There is also `requestBot()` for requesting a managed bot:
+
+```php
+KeyboardMarkup::make()->requestBot('Create bot', 3, 'SuggestedName', 'suggested_username');
+```
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
+### Buttons Color & Emoji
+
+Every button supports an optional color and emoji id. These are extra
+fields provided by this library (they are kept in the JSON representation
+and dropped automatically where the target API does not support them):
+
+```php
+$button = KeyboardButton::makeText('Hello')
+    ->setColor('red')      // enum Reymon\Type\Button\Color
+    ->setEmojiId('42');
+
+$button->clearEmojiId();   // reset back to null
+```
+
+Poll type buttons accept the `Reymon\Type\Button\PollType` enum:
+
+```php
+KeyboardMarkup::make()->poll('Make a poll', PollType::QUIZ);
+```
+
 <p align="right">(<a href="#top">back to top</a>)</p>
 
 ### Convert Keyboards
 
-You can now easily convert telegram keyboards for modify and ...
-using `fromBotApi` or `fromMtproto` (for [MadelineProto](https://docs.madelineproto.xyz/)) methods!
+You can easily convert Telegram keyboards for further modification using
+`fromBotApi()` or `fromMtproto()` (for
+[MadelineProto](https://docs.madelineProto.xyz/)).
 
-Here is an example
+Both parsers are available on every keyboard class; the generic
+`Keyboard::fromBotApi()` / `Keyboard::fromMtproto()` entry points detect
+the keyboard type automatically.
 
-(for now `fromBotApi` only accepts inline keyboards)
-
-#### **Telegram API**
+#### Telegram API
 
 ```php
+use Reymon\Type\Button\InlineButton;
+use Reymon\Type\Keyboard\Keyboard;
+
 $keyboard = Keyboard::fromBotApi([
-    "inline_keyboard": [
+    'inline_keyboard' => [
         [
-            ["text" => "Callback data", "callback_data" => "Some data"]
+            ['text' => 'Callback data', 'callback_data' => 'Some data'],
         ],
         [
-            [ "text" => "Hide keyboard", "callback_data" => "HIDE"]
-        ]
-    ]
+            ['text' => 'Hide keyboard', 'callback_data' => 'HIDE'],
+        ],
+    ],
 ]);
-$keyboard->addButton(InlineButton::Callback('End','End'));
-// Convert to mtproto syntax
-$keyborad->toMtproto();
+$keyboard->button(InlineButton::makeCallback('End', 'End'));
+// Convert to MTProto syntax:
+$keyboard->toMtproto();
 ```
 
-#### **Mtproto**
+#### MTProto
+
 ```php
 $keyboard = Keyboard::fromMtproto([
     '_' => 'replyInlineMarkup',
@@ -359,45 +497,62 @@ $keyboard = Keyboard::fromMtproto([
         [
             '_' => 'keyboardButtonRow',
             'buttons' => [
-                ['_' => 'keyboardButtonCallback', 'text' => '1', 'data' => '0'],
-                ['_' => 'keyboardButtonCallback', 'text' => '2', 'data' => '1'],
+                ['_' => 'keyboardButtonCallback', 'text' => '1',  'data' => '0'],
+                ['_' => 'keyboardButtonCallback', 'text' => '2',  'data' => '1'],
                 ['_' => 'keyboardButtonCallback', 'text' => '🟢', 'data' => 'stat'],
-                ['_' => 'keyboardButtonCallback', 'text' => '3', 'data' => '2'],
-                ['_' => 'keyboardButtonCallback', 'text' => '4', 'data' => '3']
-            ]
+                ['_' => 'keyboardButtonCallback', 'text' => '3',  'data' => '2'],
+                ['_' => 'keyboardButtonCallback', 'text' => '4',  'data' => '3'],
+            ],
         ],
-        [
-            '_' => 'keyboardButtonRow',
-            'buttons' => [
-                ['_' => 'keyboardButtonCallback', 'text' => '10', 'data' => '9'],
-                ['_' => 'keyboardButtonCallback', 'text' => '11', 'data' => '10'],
-                ['_' => 'keyboardButtonCallback', 'text' => '12', 'data' => '11'],
-
-            ]
-        ],
-        [
-            '_' => 'keyboardButtonRow',
-            'buttons' => [
-                ['_' => 'keyboardButtonCallback','text' => '13', 'data' => '12'],
-                ['_' => 'keyboardButtonCallback','text' => '14', 'data' => '13']
-            ]
-        ]
     ],
 ]);
-$keyboard->addButton(InlineButton::Callback('15','14'));
-// Convert to telegram api syntax
-$keyborad->toApi();
-json_encode($keyborad);
+$keyboard->button(InlineButton::makeCallback('15', '14'));
+// Convert to Bot API syntax:
+$keyboard->toApi();
+
+// Or serialize straight to JSON (Bot API format):
+json_encode($keyboard);
 ```
 
-As you know `$keyboard` is object here and you can modify and add more buttons to it.
-Or event iterate it!:
+### Iterating a Keyboard
+
+`$keyboard` is a real object — you can modify it, and you can also iterate
+over it, row by row:
 
 ```php
 foreach ($keyboard as $row) {
     foreach ($row as $button) {
-        printf("Text: %s Callback: %s", $button->getText(), $button->getCallback());
+        printf("Text: %s Callback: %s\n", $button->text(), $button->callback());
     }
 }
 ```
+
+`count($keyboard)` returns the number of (non-empty) rows.
+
 <p align="right">(<a href="#top">back to top</a>)</p>
+
+## Testing
+
+The package ships with a PHPUnit test suite compatible with PHPUnit 12 and
+13. Run it with:
+
+```shell
+composer test
+```
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
+## Contributing
+
+Bug reports and pull requests are welcome. Please make sure `composer test`
+passes and that new features come with tests. Bot API behavior should
+always match the
+[official Telegram Bot API documentation](https://core.telegram.org/bots/api),
+and MTProto output should match the
+[MadelineProto `ReplyMarkup` types](https://docs.madelineproto.xyz/API_docs/constructors/replyKeyboardMarkup.html).
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
+## License
+
+Released under the MIT license. See [LICENSE](LICENSE) for details.
