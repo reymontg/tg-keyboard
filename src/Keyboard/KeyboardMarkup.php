@@ -99,7 +99,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function webapp(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(KeyboardButton::WebApp($text, $url, $color, $emojiId));
+        return $this->button(KeyboardButton::makeWebApp($text, $url, $color, $emojiId));
     }
 
     /**
@@ -111,7 +111,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function poll(string $text, PollType $type = PollType::ALL, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(KeyboardButton::Poll($text, $type, $color, $emojiId));
+        return $this->button(KeyboardButton::makePoll($text, $type, $color, $emojiId));
     }
 
     /**
@@ -147,7 +147,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function location(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(KeyboardButton::Location($text, $color, $emojiId));
+        return $this->button(KeyboardButton::makeLocation($text, $color, $emojiId));
     }
 
     /**
@@ -159,7 +159,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function phone(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(KeyboardButton::Phone($text, $color, $emojiId));
+        return $this->button(KeyboardButton::makePhone($text, $color, $emojiId));
     }
 
     /**
@@ -178,7 +178,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function requestUsers(string $text, int $buttonId, ?bool $bot = null, ?bool $premium = null, bool $name = false, bool $username = false, bool $photo = false, int $max = 1, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(KeyboardButton::RequestUsers($text, $buttonId, $bot, $premium, $name, $username, $photo, $max, $color, $emojiId));
+        return $this->button(KeyboardButton::makeRequestUsers($text, $buttonId, $bot, $premium, $name, $username, $photo, $max, $color, $emojiId));
     }
 
     /**
@@ -200,7 +200,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function requestGroup(string $text, int $buttonId, ?bool $creator = null, ?bool $hasUsername = null, ?bool $forum = null, ?bool $member = null, bool $name = false, bool $username = false, bool $photo = false, ?AdministratorRights $userAdminRights = null, ?AdministratorRights $botAdminRights = null, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(KeyboardButton::RequestGroup($text, $buttonId, $creator, $hasUsername, $forum, $member, $name, $username, $photo, $userAdminRights, $botAdminRights, $color, $emojiId));
+        return $this->button(KeyboardButton::makeRequestGroup($text, $buttonId, $creator, $hasUsername, $forum, $member, $name, $username, $photo, $userAdminRights, $botAdminRights, $color, $emojiId));
     }
 
     /**
@@ -221,7 +221,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function requestChannel(string $text, int $buttonId, ?bool $creator = null, ?bool $hasUsername = null, ?bool $member = null, bool $name = false, bool $username = false, bool $photo = false, ?AdministratorRights $userAdminRights = null, ?AdministratorRights $botAdminRights = null, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(KeyboardButton::RequestChannel($text, $buttonId, $creator, $hasUsername, $member, $name, $username, $photo, $botAdminRights, $userAdminRights, $color, $emojiId));
+        return $this->button(KeyboardButton::makeRequestChannel($text, $buttonId, $creator, $hasUsername, $member, $name, $username, $photo, $botAdminRights, $userAdminRights, $color, $emojiId));
     }
 
     /**
@@ -236,7 +236,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public function requestBot(string $text, int $buttonId, ?string $name = null, ?string $username = null, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(KeyboardButton::RequestBot($text, $buttonId, $name, $username, $color, $emojiId));
+        return $this->button(KeyboardButton::makeRequestBot($text, $buttonId, $name, $username, $color, $emojiId));
     }
 
     #[\Override]

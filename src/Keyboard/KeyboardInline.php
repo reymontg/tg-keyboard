@@ -91,7 +91,7 @@ final class KeyboardInline extends Keyboard
      */
     public function webapp(string $text, string $url, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(InlineButton::WebApp($text, $url, $color, $emojiId));
+        return $this->button(InlineButton::makeWebApp($text, $url, $color, $emojiId));
     }
 
     /**
@@ -107,7 +107,7 @@ final class KeyboardInline extends Keyboard
      */
     public function loginUrl(string $text, string $url, ?string $forwardText = null, ?string $username = null, bool $writeAccess = false, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(InlineButton::LoginUrl($text, $url, $forwardText, $username, $writeAccess, $color, $emojiId));
+        return $this->button(InlineButton::makeLoginUrl($text, $url, $forwardText, $username, $writeAccess, $color, $emojiId));
     }
 
     /**
@@ -119,7 +119,7 @@ final class KeyboardInline extends Keyboard
      */
     public function game(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(InlineButton::Game($text, $color, $emojiId));
+        return $this->button(InlineButton::makeGame($text, $color, $emojiId));
     }
 
     /**
@@ -131,7 +131,7 @@ final class KeyboardInline extends Keyboard
      */
     public function buy(string $text, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(InlineButton::Buy($text, $color, $emojiId));
+        return $this->button(InlineButton::makeBuy($text, $color, $emojiId));
     }
 
     /**
@@ -144,7 +144,7 @@ final class KeyboardInline extends Keyboard
      */
     public function switchInline(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(InlineButton::SwitchInline($text, $query, $color, $emojiId));
+        return $this->button(InlineButton::makeSwitchInline($text, $query, $color, $emojiId));
     }
 
     /**
@@ -169,7 +169,7 @@ final class KeyboardInline extends Keyboard
      */
     public function switchInlineCurrent(string $text, string $query, Color $color = Color::NONE, ?int $emojiId = null): self
     {
-        return $this->button(InlineButton::SwitchInlineCurrent($text, $query, $color, $emojiId));
+        return $this->button(InlineButton::makeSwitchInlineCurrent($text, $query, $color, $emojiId));
     }
 
     public function switchInlinesCurrent(array ... $rows): self
@@ -195,7 +195,7 @@ final class KeyboardInline extends Keyboard
      */
     public function switchInlineFilter(string $text, string $query = '', Color $color = Color::NONE, ?int $emojiId = null, bool $allowUsers = true, ?bool $allowBots = null, ?bool $allowGroups = null, ?bool $allowChannels = null): self
     {
-        return $this->button(InlineButton::SwitchInlineFilter($text, $query, $color, $emojiId, $allowUsers, $allowBots, $allowGroups, $allowChannels));
+        return $this->button(InlineButton::makeSwitchInlineFilter($text, $query, $color, $emojiId, $allowUsers, $allowBots, $allowGroups, $allowChannels));
     }
 
     #[\Override]
