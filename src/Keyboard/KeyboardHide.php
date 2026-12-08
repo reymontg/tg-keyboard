@@ -30,11 +30,6 @@ final class KeyboardHide extends Keyboard
         return new static($selective);
     }
 
-    public static function fromMtproto(array $replyMarkup): ?static
-    {
-        return new static($replyMarkup['selective'] ?? false);
-    }
-
     /**
      * @throws KeyboardException
      */

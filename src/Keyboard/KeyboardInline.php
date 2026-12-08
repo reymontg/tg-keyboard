@@ -75,7 +75,7 @@ final class KeyboardInline extends Keyboard
     public function urls(array ... $rows): self
     {
         \array_walk($rows, function ($row) {
-            \array_map($this->urls(...), \array_keys($row), $row);
+            \array_map($this->url(...), \array_keys($row), $row);
             $this->row();
         });
         return $this;

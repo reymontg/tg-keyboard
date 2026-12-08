@@ -35,11 +35,6 @@ final class KeyboardForceReply extends Keyboard
         return new static($selective, $placeholder);
     }
 
-    public static function fromMtproto(array $replyMarkup): static
-    {
-        return new static($replyMarkup['selective'] ?? false, $replyMarkup['placeholder'] ?? null);
-    }
-
     /**
      * @throws KeyboardException
      */

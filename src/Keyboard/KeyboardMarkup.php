@@ -43,18 +43,7 @@ final class KeyboardMarkup extends Keyboard
      */
     public static function make(bool $resize = true, bool $singleUse = true, bool $alwaysShow = true, bool $selective = false, ?string $placeholder = null): self
     {
-        return new static($resize, $singleUse, $selective, $alwaysShow, $placeholder);
-    }
-
-    public static function fromMtproto(array $replyMarkup): static
-    {
-        return new static(
-            $replyMarkup['resize'] ?? false,
-            $replyMarkup['single_use'] ?? false,
-            $replyMarkup['persistent'] ?? false,
-            $replyMarkup['selective'] ?? false,
-            $replyMarkup['placeholder'] ?? null,
-        );
+        return new static($resize, $singleUse, $alwaysShow, $selective, $placeholder);
     }
 
     /**
