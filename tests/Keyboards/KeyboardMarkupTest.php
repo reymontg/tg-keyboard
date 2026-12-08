@@ -360,9 +360,9 @@ final class KeyboardMarkupTest extends TestCase
 
         $this->assertInstanceOf(KeyboardMarkup::class, $keyboard);
         $api = $keyboard->toApi();
-        $this->assertSame(false, $api['resize_keyboard']);
-        $this->assertSame(false, $api['one_time_keyboard']);
-        $this->assertSame(false, $api['is_persistent']);
+        $this->assertFalse($api['resize_keyboard']);
+        $this->assertFalse($api['one_time_keyboard']);
+        $this->assertFalse($api['is_persistent']);
         $this->assertEqualsCanonicalizing(
             [[['text' => 'A'], ['text' => 'B']]],
             $api['keyboard']

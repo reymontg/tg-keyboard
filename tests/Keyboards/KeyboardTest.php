@@ -15,7 +15,7 @@ final class KeyboardTest extends TestCase
     public function testWhenAppliesCallbackForTruthyValue(): void
     {
         $keyboard = KeyboardInline::make();
-        $keyboard->when(true, static fn(KeyboardInline $k) => $k->callback('A', 'a'));
+        $keyboard->when(true, static fn (KeyboardInline $k) => $k->callback('A', 'a'));
 
         $expected = [
             'inline_keyboard' => [
@@ -30,8 +30,8 @@ final class KeyboardTest extends TestCase
         $keyboard = KeyboardInline::make();
         $keyboard->when(
             false,
-            static fn(KeyboardInline $k) => $k->callback('A', 'a'),
-            static fn(KeyboardInline $k) => $k->callback('D', 'd'),
+            static fn (KeyboardInline $k) => $k->callback('A', 'a'),
+            static fn (KeyboardInline $k) => $k->callback('D', 'd'),
         );
 
         $expected = [
@@ -45,7 +45,7 @@ final class KeyboardTest extends TestCase
     public function testWhenWithoutDefaultDoesNothingForFalsyValue(): void
     {
         $keyboard = KeyboardInline::make();
-        $keyboard->when(false, static fn(KeyboardInline $k) => $k->callback('A', 'a'));
+        $keyboard->when(false, static fn (KeyboardInline $k) => $k->callback('A', 'a'));
 
         $this->assertEqualsCanonicalizing(['inline_keyboard' => []], $keyboard->toApi());
     }

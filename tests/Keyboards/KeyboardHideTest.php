@@ -34,7 +34,6 @@ final class KeyboardHideTest extends TestCase
         $this->assertEqualsCanonicalizing($expected, KeyboardHide::make()->toMtproto());
     }
 
-
     public static function selectiveFlagProvider(): \Generator
     {
         yield 'selective true' => [true];

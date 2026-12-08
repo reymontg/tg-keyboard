@@ -182,8 +182,10 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
             'replyInlineMarkup' => KeyboardInline::make(),
             'replyKeyboardHide' => KeyboardHide::make($replyMarkup['selective'] ?? false),
             'replyKeyboardMarkup' => KeyboardMarkup::make(
-                $replyMarkup['resize'] ?? false,     $replyMarkup['single_use'] ?? false,
-                $replyMarkup['persistent'] ?? false, $replyMarkup['selective'] ?? false,
+                $replyMarkup['resize'] ?? false,
+                $replyMarkup['single_use'] ?? false,
+                $replyMarkup['persistent'] ?? false,
+                $replyMarkup['selective'] ?? false,
                 $replyMarkup['placeholder'] ?? null
             ),
             'replyKeyboardForceReply' => KeyboardForceReply::make(
@@ -249,12 +251,14 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
                     } else {
                         $button = match ($peerType['_']) {
                             'requestPeerTypeCreateBot', => KeyboardButton::RequestBot(
-                                $text, $buttonId,
+                                $text,
+                                $buttonId,
                                 $peerType['suggested_name'] ?? null,
                                 $peerType['suggested_username'] ?? null,
                             ),
                             'requestPeerTypeUser' => KeyboardButton::RequestUsers(
-                                $text, $buttonId,
+                                $text,
+                                $buttonId,
                                 $array_key_get($peerType, 'bot'),
                                 $array_key_get($peerType, 'premium'),
                                 max: $button['max_quantity'] ?? 1
@@ -327,7 +331,8 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
                     isset($button['switch_inline_query']) => InlineButton::SwitchInline($text, $query),
                     isset($button['switch_inline_query_current_chat']) => InlineButton::SwitchInlineCurrent($text, $query),
                     isset($button['switch_inline_query_chosen_chat'])  => InlineButton::SwitchInlineFilter(
-                        $text, $query,
+                        $text,
+                        $query,
                         $button['switch_inline_query_chosen_chat']['allow_user_chats']    ?? null,
                         $button['switch_inline_query_chosen_chat']['allow_bot_chats']     ?? null,
                         $button['switch_inline_query_chosen_chat']['allow_group_chats']   ?? null,
@@ -341,7 +346,7 @@ abstract class Keyboard implements Type, \IteratorAggregate, \Countable
                         isset($button['login_url']['request_write_access'])
                     ),
                 };
-                
+
                 if (isset($button['icon_custom_emoji_id'])) {
                     $btn->emojiId($button['icon_custom_emoji_id']);
                 }

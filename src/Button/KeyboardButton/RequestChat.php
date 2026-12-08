@@ -106,7 +106,8 @@ abstract class RequestChat extends RequestPeer
     public function toMtproto(): array
     {
         return \array_merge_recursive(
-            parent::toMtproto(), [
+            parent::toMtproto(),
+            [
                 'peer_type' => array_filter_null([
                     'creator'           => $this->creator,
                     'has_username'      => $this->hasUsername,
@@ -114,6 +115,7 @@ abstract class RequestChat extends RequestPeer
                     'user_admin_rights' => $this->userAdminRights?->toMtproto(),
                     'bot_admin_rights'  => $this->botAdminRights?->toMtproto()
                 ]),
-        ]);
+        ]
+        );
     }
 }

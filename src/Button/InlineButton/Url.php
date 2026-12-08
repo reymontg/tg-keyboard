@@ -1,11 +1,10 @@
 <?php declare(strict_types=1);
 
-
 namespace Reymon\Type\Button\InlineButton;
 
 use Reymon\Type\Button\Color;
-use Reymon\Type\Button\InlineButton;
 use Reymon\Type\Button\Concerns\Url as ToolsUrl;
+use Reymon\Type\Button\InlineButton;
 
 /**
  * Represents inline button with url.

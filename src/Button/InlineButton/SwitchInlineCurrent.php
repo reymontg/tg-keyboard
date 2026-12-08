@@ -2,8 +2,6 @@
 
 namespace Reymon\Type\Button\InlineButton;
 
-use Reymon\Type\Button\Color;
-
 /**
  * Represents inline button will insert the bot's username and the specified inline query in the current chat's input field. May be empty, in which case only the bot's username will be inserted.
  */

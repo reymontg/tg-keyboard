@@ -46,6 +46,7 @@ final class RequestChannel extends RequestChat
         return \array_merge_recursive(
             parent::toMtproto(),
             ['peer_type' => ['_' => 'requestPeerTypeBroadcast'],
-        ]);
+        ]
+        );
     }
 }

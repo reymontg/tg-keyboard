@@ -78,6 +78,7 @@ final class RequestGroup extends RequestChat
         return \array_merge_recursive(
             parent::toMtproto(),
             ['peer_type' => array_filter_null(['_' => 'requestPeerTypeChat', 'forum' => $this->forum]),
-        ]);
+        ]
+        );
     }
 }

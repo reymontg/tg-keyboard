@@ -3,8 +3,8 @@
 namespace Reymon\Type\Button\InlineButton;
 
 use Reymon\Type\Button\Color;
-use Reymon\Type\Button\InlineButton;
 use Reymon\Type\Button\Concerns\Url;
+use Reymon\Type\Button\InlineButton;
 
 /**
  * Represents inline button for login.

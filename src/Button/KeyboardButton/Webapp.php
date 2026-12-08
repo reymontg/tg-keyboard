@@ -3,8 +3,8 @@
 namespace Reymon\Type\Button\KeyboardButton;
 
 use Reymon\Type\Button\Color;
-use Reymon\Type\Button\KeyboardButton;
 use Reymon\Type\Button\Concerns\Url;
+use Reymon\Type\Button\KeyboardButton;
 
 /**
  * Represents text button that open web app without requiring user information.
