@@ -10,93 +10,107 @@ class KeyboardButtonTest extends TestCase
 {
     public function testPeer(): void
     {
+        $button0 = KeyboardButton::RequestBot('hello', 0);
         $button1 = KeyboardButton::RequestUsers('hello', 0);
         $button2 = KeyboardButton::RequestGroup('hello', 0);
         $button3 = KeyboardButton::RequestChannel('hello', 0);
+        $rawButton0 = [
+            'text' => 'hello',
+            'request_managed_bot' => [
+                'request_id' => 0,
+            ]
+        ];
         $rawButton1 = [
             'text' => 'hello',
             'request_users' => [
-                'request_id'       => 0,
-                'request_name'     => false,
+                'max_quantity' => 1,
+                'request_id'   => 0,
+                'request_name'  => false,
+                'request_photo' => false,
                 'request_username' => false,
-                'request_photo'    => false,
-                'max_quantity'     => 1,
             ]
         ];
         $rawButton2 = [
             'text' => 'hello',
             'request_chat' => [
-                'chat_is_channel'  => false,
-                'request_id'       => 0,
-                'request_title'    => false,
+                'request_id' => 0,
+                'request_title' => false,
+                'request_photo' => false,
                 'request_username' => false,
-                'request_photo'    => false
+                'chat_is_channel'  => false,
             ]
         ];
         $rawButton3 = [
             'text' => 'hello',
             'request_chat' => [
-                'chat_is_channel'  => true,
                 'request_id' => 0,
-                'request_title'    => false,
+                'request_photo' => false,
+                'request_title' => false,
                 'request_username' => false,
-                'request_photo'    => false
+                'chat_is_channel'  => true,
             ]
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button1->toApi(), $rawButton1, []);
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button2->toApi(), $rawButton2, []);
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button3->toApi(), $rawButton3, []);
+
+        $this->assertEqualsCanonicalizing($button0->toApi(), $rawButton0);
+        $this->assertEqualsCanonicalizing($button1->toApi(), $rawButton1);
+        $this->assertEqualsCanonicalizing($button2->toApi(), $rawButton2);
+        $this->assertEqualsCanonicalizing($button3->toApi(), $rawButton3);
     }
 
     public function testWebApp(): void
     {
         $button = KeyboardButton::WebApp('hello', 'https://example.com');
-        $rawButton = [
-            'text'    => 'hello',
+        $expected = [
+            'text' => 'hello',
             'web_app' => [
                 'url' => 'https://example.com'
             ],
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button->toApi(), $rawButton, []);
+
+        $this->assertEqualsCanonicalizing($button->toApi(), $expected);
     }
 
     public function testText(): void
     {
         $button = KeyboardButton::makeText('hello');
-        $rawButton = [
+        $expected = [
             'text' => 'hello'
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button->toApi(), $rawButton, []);
+
+        $this->assertEqualsCanonicalizing($button->toApi(), $expected);
     }
 
     public function testPhone(): void
     {
         $button = KeyboardButton::Phone('send-phone');
-        $rawButton = [
-            'text'            => 'send-phone',
+        $expected = [
+            'text' => 'send-phone',
             'request_contact' => true,
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button->toApi(), $rawButton, []);
+
+        $this->assertEqualsCanonicalizing($button->toApi(), $expected);
     }
 
     public function testLocation(): void
     {
         $button = KeyboardButton::Location('send-location');
-        $rawButton = [
-            'text'            => 'send-location',
+        $expected = [
+            'text' => 'send-location',
             'request_location' => true,
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button->toApi(), $rawButton, []);
+
+        $this->assertEqualsCanonicalizing($button->toApi(), $expected);
     }
 
     public function testPoll(): void
     {
         $button = KeyboardButton::Poll('send-poll', PollType::QUIZ);
-        $rawButton = [
-            'text'            => 'send-poll',
+        $expected = [
+            'text' => 'send-poll',
             'request_poll' => 'quiz',
         ];
-        $this->assertJsonStringEqualsJsonString(\json_encode($button), \json_encode($rawButton));
+
+        $this->assertJsonStringEqualsJsonString(\json_encode($button), \json_encode($expected));
     }
 
     // public function testProfile(): void

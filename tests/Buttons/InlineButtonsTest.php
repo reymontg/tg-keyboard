@@ -10,51 +10,56 @@ class InlineButtonsTest extends TestCase
     public function testBuy(): void
     {
         $button = InlineButton::Buy('hello');
-        $rawButton = [
+        $expected = [
             'text' => 'hello',
             'pay' => true,
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button->toApi(), $rawButton, []);
+
+        $this->assertEqualsCanonicalizing($button->toApi(), $expected);
     }
 
     public function testGame(): void
     {
         $button = InlineButton::Game('hello');
-        $rawButton = [
+        $expected = [
             'text' => 'hello',
             'callback_game' => '',
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button->toApi(), $rawButton, []);
+
+        $this->assertEqualsCanonicalizing($button->toApi(), $expected);
     }
 
     public function testUrl(): void
     {
         $button = InlineButton::makeUrl('hello', 'https://example.com');
-        $rawButton = [
+        $expected = [
             'text' => 'hello',
             'url' => 'https://example.com',
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button->toApi(), $rawButton, []);
+
+        $this->assertEqualsCanonicalizing($button->toApi(), $expected);
     }
 
     public function testCallbackData(): void
     {
         $button = InlineButton::makeCallback('hello', 'hello-callback');
-        $rawButton = [
+        $expected = [
             'text' => 'hello',
             'callback_data' => 'hello-callback',
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button->toApi(), $rawButton, []);
+
+        $this->assertEqualsCanonicalizing($button->toApi(), $expected);
     }
 
     public function testCopyText(): void
     {
         $button = InlineButton::makeCopyText('hello', 'hello-copy');
-        $rawButton = [
+        $expected = [
             'text' => 'hello',
             'copy_text' => ['text' => 'hello-copy'],
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button->toApi(), $rawButton, []);
+
+        $this->assertEqualsCanonicalizing($button->toApi(), $expected);
     }
 
     public function testLoginUrl(): void
@@ -86,9 +91,10 @@ class InlineButtonsTest extends TestCase
             ],
             'text' => 'please-login',
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button1->toApi(), $rawButton1, []);
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button2->toApi(), $rawButton2, []);
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button3->toApi(), $rawButton3, []);
+
+        $this->assertEqualsCanonicalizing($button1->toApi(), $rawButton1);
+        $this->assertEqualsCanonicalizing($button2->toApi(), $rawButton2);
+        $this->assertEqualsCanonicalizing($button3->toApi(), $rawButton3);
     }
 
     public function testSwitchInline(): void
@@ -108,8 +114,9 @@ class InlineButtonsTest extends TestCase
             'switch_inline_query_chosen_chat' => ['allow_user_chats' => true, 'query' => 'test'],
             'text' => 'hello'
         ];
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button1->toApi(), $rawButton1, []);
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button2->toApi(), $rawButton2, []);
-        $this->assertArrayIsEqualToArrayIgnoringListOfKeys($button3->toApi(), $rawButton3, []);
+
+        $this->assertEqualsCanonicalizing($button1->toApi(), $rawButton1);
+        $this->assertEqualsCanonicalizing($button2->toApi(), $rawButton2);
+        $this->assertEqualsCanonicalizing($button3->toApi(), $rawButton3);
     }
 }
